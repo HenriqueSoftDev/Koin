@@ -1,52 +1,26 @@
-import { useEffect, useState } from 'react'
-import './App.css'
+import { Route, Routes } from 'react-router-dom'
+import { AppShell } from './components/AppShell'
+import { Login } from './pages/Login'
+import { Dashboard } from './pages/Dashboard'
+import { Lancamentos } from './pages/Lancamentos'
+import { NovoLancamento } from './pages/NovoLancamento'
+import { EmBreve } from './pages/EmBreve'
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5207'
-
-type Health = 'checando' | 'online' | 'offline'
-
-function App() {
-  const [api, setApi] = useState<Health>('checando')
-  const [db, setDb] = useState<Health>('checando')
-
-  useEffect(() => {
-    fetch(`${API_URL}/health`)
-      .then((r) => setApi(r.ok ? 'online' : 'offline'))
-      .catch(() => setApi('offline'))
-
-    fetch(`${API_URL}/health/db`)
-      .then((r) => setDb(r.ok ? 'online' : 'offline'))
-      .catch(() => setDb('offline'))
-  }, [])
-
+// Nota: o gate de autenticação (redirecionar para /login sem sessão do Supabase)
+// será ligado quando a anon key estiver configurada. Por ora, todas as telas
+// ficam navegáveis para validação visual.
+export default function App() {
   return (
-    <main className="shell">
-      <header>
-        <span className="logo">Koin</span>
-        <p className="tag">Controle financeiro pessoal</p>
-      </header>
-
-      <section className="status">
-        <h2>Esqueleto andante</h2>
-        <ul>
-          <li>
-            <span>API (.NET)</span>
-            <Badge state={api} />
-          </li>
-          <li>
-            <span>Banco (Supabase)</span>
-            <Badge state={db} />
-          </li>
-        </ul>
-        <p className="hint">API: <code>{API_URL}</code></p>
-      </section>
-    </main>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/lancamentos/novo" element={<NovoLancamento />} />
+      <Route element={<AppShell />}>
+        <Route index element={<Dashboard />} />
+        <Route path="/lancamentos" element={<Lancamentos />} />
+        <Route path="/cartoes" element={<EmBreve titulo="Cartões" />} />
+        <Route path="/patrimonio" element={<EmBreve titulo="Patrimônio" />} />
+        <Route path="/mais" element={<EmBreve titulo="Mais" />} />
+      </Route>
+    </Routes>
   )
 }
-
-function Badge({ state }: { state: Health }) {
-  const label = state === 'checando' ? 'checando…' : state
-  return <span className={`badge badge--${state}`}>{label}</span>
-}
-
-export default App

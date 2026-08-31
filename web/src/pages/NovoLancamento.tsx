@@ -1,0 +1,212 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Icon } from '../components/Icon'
+import { formatBRL } from '../lib/format'
+import { categorias, type ClasseSaida, type FormaPagto } from '../data/sample'
+
+type Tipo = 'entrada' | 'saida'
+const formas: FormaPagto[] = ['Pix', 'Débito', 'Dinheiro']
+const classes: { key: ClasseSaida; label: string }[] = [
+  { key: 'fixo', label: 'Despesa fixa' },
+  { key: 'variavel', label: 'Gasto variável' },
+  { key: 'cartao', label: 'Cartão de crédito' },
+]
+const cartoes = ['Nubank', 'Mercado Pago']
+
+export function NovoLancamento() {
+  const navigate = useNavigate()
+  const [tipo, setTipo] = useState<Tipo>('saida')
+  const [valor, setValor] = useState('')
+  const [classe, setClasse] = useState<ClasseSaida>('variavel')
+  const [forma, setForma] = useState<FormaPagto>('Pix')
+  const [pago, setPago] = useState(true)
+  const [recorrente, setRecorrente] = useState(false)
+  const [parcelas, setParcelas] = useState('1')
+
+  const valorNum = Number(valor.replace(/\./g, '').replace(',', '.')) || 0
+  const cats = categorias.filter((c) => c.tipo === (tipo === 'entrada' ? 'receita' : 'despesa'))
+
+  return (
+    <div style={{ maxWidth: 'var(--maxw)', margin: '0 auto', minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
+      <div className="topbar">
+        <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
+          <Icon name="chevron-left" size={20} />
+        </button>
+        <span className="topbar__title">Novo lançamento</span>
+      </div>
+
+      <div style={{ padding: '4px 16px 8px', flex: 1 }}>
+        {/* Entrada / Saída */}
+        <div className="segmented" style={{ marginBottom: 18 }}>
+          <button
+            className={`segmented__btn is-pos${tipo === 'entrada' ? ' is-active' : ''}`}
+            onClick={() => setTipo('entrada')}
+          >
+            <Icon name="arrow-down-left" size={18} /> Entrada
+          </button>
+          <button
+            className={`segmented__btn is-neg${tipo === 'saida' ? ' is-active' : ''}`}
+            onClick={() => setTipo('saida')}
+          >
+            <Icon name="arrow-up-right" size={18} /> Saída
+          </button>
+        </div>
+
+        {/* Valor */}
+        <label className="field">
+          <span className="field__label">Valor</span>
+          <div className="prefix">
+            <span>R$</span>
+            <input inputMode="decimal" placeholder="0,00" value={valor} onChange={(e) => setValor(e.target.value)} />
+          </div>
+        </label>
+
+        <div className="field-row">
+          <label className="field">
+            <span className="field__label">Data</span>
+            <input className="input" type="date" defaultValue="2026-08-31" />
+          </label>
+          <label className="field">
+            <span className="field__label">Categoria</span>
+            <select className="select" defaultValue="">
+              <option value="" disabled>
+                Selecione
+              </option>
+              {cats.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nome}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <label className="field">
+          <span className="field__label">Descrição</span>
+          <input className="input" placeholder="Ex.: Mercado, Salário…" />
+        </label>
+
+        {/* ---- Condicional: ENTRADA ---- */}
+        {tipo === 'entrada' && (
+          <div className="card card--pad" style={{ marginTop: 4 }}>
+            <div className="toggle" style={{ padding: 0 }}>
+              <div className="toggle__text">
+                <b>Entrada recorrente</b>
+                <p>Gera automaticamente nos próximos meses (ex.: salário, adiantamento).</p>
+              </div>
+              <button
+                className={`switch${recorrente ? ' is-on' : ''}`}
+                onClick={() => setRecorrente((v) => !v)}
+                aria-label="Entrada recorrente"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* ---- Condicional: SAÍDA ---- */}
+        {tipo === 'saida' && (
+          <>
+            <div className="field">
+              <span className="field__label">Tipo da saída</span>
+              <div className="chips">
+                {classes.map((c) => (
+                  <button
+                    key={c.key}
+                    className={`chip${classe === c.key ? ' is-active' : ''}`}
+                    onClick={() => setClasse(c.key)}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {classe === 'fixo' && (
+              <div className="card card--pad" style={{ display: 'grid', gap: 6 }}>
+                <div className="field" style={{ margin: 0 }}>
+                  <span className="field__label">Status</span>
+                  <div className="segmented">
+                    <button className={`segmented__btn${pago ? ' is-active is-pos' : ''}`} onClick={() => setPago(true)}>
+                      Pago
+                    </button>
+                    <button className={`segmented__btn${!pago ? ' is-active' : ''}`} onClick={() => setPago(false)}>
+                      Pendente
+                    </button>
+                  </div>
+                </div>
+                <div className="toggle">
+                  <div className="toggle__text">
+                    <b>Despesa recorrente</b>
+                    <p>Repete automaticamente nos próximos meses.</p>
+                  </div>
+                  <button
+                    className={`switch${recorrente ? ' is-on' : ''}`}
+                    onClick={() => setRecorrente((v) => !v)}
+                    aria-label="Despesa recorrente"
+                  />
+                </div>
+              </div>
+            )}
+
+            {classe === 'variavel' && (
+              <div className="field">
+                <span className="field__label">Forma de pagamento</span>
+                <div className="chips">
+                  {formas.map((f) => (
+                    <button
+                      key={f}
+                      className={`chip${forma === f ? ' is-active' : ''}`}
+                      onClick={() => setForma(f)}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {classe === 'cartao' && (
+              <div className="field-row">
+                <label className="field">
+                  <span className="field__label">Cartão</span>
+                  <select className="select" defaultValue={cartoes[0]}>
+                    {cartoes.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span className="field__label">Parcelas</span>
+                  <select className="select" value={parcelas} onChange={(e) => setParcelas(e.target.value)}>
+                    {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                      <option key={n} value={n}>
+                        {n}x
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+
+            {classe === 'cartao' && Number(parcelas) > 1 && valorNum > 0 && (
+              <p className="page__sub" style={{ margin: '0 2px 8px' }}>
+                {parcelas}x de {formatBRL(valorNum / Number(parcelas))} — distribuídas nas próximas {parcelas} faturas.
+              </p>
+            )}
+          </>
+        )}
+
+        <div className="totalbar">
+          <span style={{ color: 'var(--ink-2)' }}>Valor total</span>
+          <b className={`tnum ${tipo === 'entrada' ? 'money-pos' : ''}`}>{formatBRL(valorNum)}</b>
+        </div>
+      </div>
+
+      <div className="formbar">
+        <button className="btn btn--primary" onClick={() => navigate(-1)}>
+          <Icon name="check" size={19} stroke={2.4} /> Salvar lançamento
+        </button>
+      </div>
+    </div>
+  )
+}
