@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using Koin.Api.Common;
 using Koin.Api.Data;
+using Koin.Api.Features.Categorias;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -69,9 +71,35 @@ if (!string.IsNullOrWhiteSpace(supabaseUrl))
 }
 builder.Services.AddAuthorization();
 
+// --- Injeção de dependência (features) ---
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddScoped<ICategoriaService, CategoriaService>();
+
+// --- Tratamento global de erros (ProblemDetails / RFC 7807) ---
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 builder.Services.AddControllers();
 
 var app = builder.Build();
+
+// Aplica migrations pendentes no startup (cria/atualiza as tabelas no Supabase).
+if (!string.IsNullOrWhiteSpace(connectionString))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<KoinDbContext>();
+    try
+    {
+        db.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Falha ao aplicar migrations no startup.");
+    }
+}
+
+app.UseExceptionHandler();
 
 // Em producao (Render) o TLS e terminado pela plataforma; nao forcar redirect
 // para evitar loop atras do proxy. Mantido apenas em desenvolvimento.

@@ -1,11 +1,12 @@
+using Koin.Api.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Koin.Api.Data;
 
 /// <summary>
-/// Contexto de dados do Koin. As entidades (Conta, Cartao, Categoria,
-/// Lancamento, Compra, Parcela, Meta, Aporte, Transferencia) serao adicionadas
-/// como DbSet na Etapa 6+ do guia, junto das migrations correspondentes.
+/// Contexto de dados do Koin. Novas entidades entram como DbSet aqui, com a
+/// configuração Fluent em Data/Configurations. CreatedAt/UpdatedAt são
+/// preenchidos automaticamente no SaveChanges.
 /// </summary>
 public class KoinDbContext : DbContext
 {
@@ -13,8 +14,35 @@ public class KoinDbContext : DbContext
     {
     }
 
+    public DbSet<Categoria> Categorias => Set<Categoria>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(KoinDbContext).Assembly);
+    }
+
+    public override int SaveChanges()
+    {
+        StampTimestamps();
+        return base.SaveChanges();
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        StampTimestamps();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void StampTimestamps()
+    {
+        var now = DateTime.UtcNow;
+        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
+        {
+            if (entry.State == EntityState.Added)
+                entry.Entity.CreatedAt = now;
+            if (entry.State is EntityState.Added or EntityState.Modified)
+                entry.Entity.UpdatedAt = now;
+        }
     }
 }
