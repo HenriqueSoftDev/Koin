@@ -1,5 +1,8 @@
+using System.Security.Claims;
 using Koin.Api.Data;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 // O plano Free do Render tem um limite baixo de inotify. O watcher que o .NET
 // cria para recarregar o appsettings.json estoura esse limite e derruba a app
@@ -38,6 +41,34 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader()
               .AllowAnyMethod()));
 
+// --- Autenticacao: JWT do Supabase Auth (assimetrico ES256 via JWKS) ---
+// O Authority aponta para o issuer do Supabase; o ASP.NET Core busca o JWKS
+// pelo OIDC discovery e rotaciona as chaves automaticamente. Sem segredo
+// compartilhado. A URL do projeto vem de Supabase:Url (config/env).
+var supabaseUrl = builder.Configuration["Supabase:Url"]?.TrimEnd('/');
+if (!string.IsNullOrWhiteSpace(supabaseUrl))
+{
+    var authority = $"{supabaseUrl}/auth/v1";
+    builder.Services
+        .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
+        {
+            options.Authority = authority;
+            options.RequireHttpsMetadata = true;
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = authority,
+                ValidateAudience = true,
+                ValidAudience = "authenticated",
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                NameClaimType = ClaimTypes.NameIdentifier, // sub -> User.Identity.Name
+            };
+        });
+}
+builder.Services.AddAuthorization();
+
 builder.Services.AddControllers();
 
 var app = builder.Build();
@@ -50,6 +81,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(CorsPolicy);
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
