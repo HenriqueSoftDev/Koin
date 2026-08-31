@@ -1,6 +1,12 @@
 using Koin.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
+// O plano Free do Render tem um limite baixo de inotify. O watcher que o .NET
+// cria para recarregar o appsettings.json estoura esse limite e derruba a app
+// ("user limit (128) on inotify instances"). Como nao precisamos de reload de
+// config em runtime, desligamos o reloadOnChange antes de montar o builder.
+Environment.SetEnvironmentVariable("DOTNET_hostBuilder__reloadConfigOnChange", "false");
+
 var builder = WebApplication.CreateBuilder(args);
 
 // --- Porta ---
