@@ -1,0 +1,118 @@
+using Koin.Api.Common.Exceptions;
+using Koin.Api.Data;
+using Koin.Api.Domain.Entities;
+using Koin.Api.Domain.Enums;
+using Koin.Api.Features.Lancamentos;
+using Koin.Api.Tests.Support;
+
+namespace Koin.Api.Tests.Features.Lancamentos;
+
+public class LancamentoServiceTests
+{
+    private const string UserA = "user-a";
+    private const string UserB = "user-b";
+
+    private static LancamentoService ServiceFor(KoinDbContext db, string userId) =>
+        new(db, new StubCurrentUser(userId));
+
+    private static Categoria SeedCategoria(KoinDbContext db, string userId)
+    {
+        var cat = new Categoria { UserId = userId, Nome = "Mercado", Cor = "#2fb46e", Icon = "cart", Tipo = TipoCategoria.Despesa };
+        db.Categorias.Add(cat);
+        db.SaveChanges();
+        return cat;
+    }
+
+    private static CreateLancamentoRequest SaidaVariavel(Guid? categoriaId = null) =>
+        new(new DateOnly(2026, 8, 10), "Compras", 120.50m, TipoLancamento.Saida,
+            ClasseSaida.Variavel, FormaPagamento.Pix, Pago: false, categoriaId, Recorrente: false);
+
+    [Fact]
+    public async Task CreateAsync_deve_persistir_com_userId_do_usuario_atual()
+    {
+        using var db = TestDb.Create();
+        var criado = await ServiceFor(db, UserA).CreateAsync(SaidaVariavel());
+
+        Assert.NotEqual(Guid.Empty, criado.Id);
+        Assert.Equal(120.50m, criado.Valor);
+        Assert.Equal(UserA, Assert.Single(db.Lancamentos).UserId);
+    }
+
+    [Fact]
+    public async Task CreateAsync_entrada_deve_zerar_classe_e_forma_e_marcar_paga()
+    {
+        using var db = TestDb.Create();
+        var req = new CreateLancamentoRequest(new DateOnly(2026, 8, 5), "Salário", 5000m,
+            TipoLancamento.Entrada, ClasseSaida.Fixo, FormaPagamento.Debito, Pago: false, null, Recorrente: true);
+
+        var criado = await ServiceFor(db, UserA).CreateAsync(req);
+
+        Assert.Null(criado.Classe);
+        Assert.Null(criado.FormaPagamento);
+        Assert.True(criado.Pago); // entradas não têm status pendente
+    }
+
+    [Fact]
+    public async Task CreateAsync_com_categoria_do_usuario_deve_vincular_e_retornar_resumo()
+    {
+        using var db = TestDb.Create();
+        var cat = SeedCategoria(db, UserA);
+
+        var criado = await ServiceFor(db, UserA).CreateAsync(SaidaVariavel(cat.Id));
+
+        Assert.NotNull(criado.Categoria);
+        Assert.Equal("Mercado", criado.Categoria!.Nome);
+        Assert.Equal("cart", criado.Categoria.Icon);
+    }
+
+    [Fact]
+    public async Task CreateAsync_com_categoria_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var catDeB = SeedCategoria(db, UserB);
+
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            ServiceFor(db, UserA).CreateAsync(SaidaVariavel(catDeB.Id)));
+    }
+
+    [Fact]
+    public async Task ListByMonthAsync_deve_filtrar_por_mes_e_por_usuario()
+    {
+        using var db = TestDb.Create();
+        db.Lancamentos.AddRange(
+            new Lancamento { UserId = UserA, Data = new DateOnly(2026, 8, 3), Descricao = "Ago", Valor = 10, Tipo = TipoLancamento.Saida },
+            new Lancamento { UserId = UserA, Data = new DateOnly(2026, 7, 3), Descricao = "Jul", Valor = 10, Tipo = TipoLancamento.Saida },
+            new Lancamento { UserId = UserB, Data = new DateOnly(2026, 8, 3), Descricao = "OutroUser", Valor = 10, Tipo = TipoLancamento.Saida });
+        await db.SaveChangesAsync();
+
+        var lista = await ServiceFor(db, UserA).ListByMonthAsync(2026, 8);
+
+        Assert.Single(lista);
+        Assert.Equal("Ago", lista[0].Descricao);
+    }
+
+    [Fact]
+    public async Task SetPagoAsync_deve_alternar_o_status()
+    {
+        using var db = TestDb.Create();
+        var l = new Lancamento { UserId = UserA, Data = new DateOnly(2026, 8, 10), Descricao = "Aluguel", Valor = 1000, Tipo = TipoLancamento.Saida, Classe = ClasseSaida.Fixo, Pago = false };
+        db.Lancamentos.Add(l);
+        await db.SaveChangesAsync();
+
+        var atualizado = await ServiceFor(db, UserA).SetPagoAsync(l.Id, true);
+
+        Assert.True(atualizado.Pago);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var lDeB = new Lancamento { UserId = UserB, Data = new DateOnly(2026, 8, 10), Descricao = "Secreto", Valor = 50, Tipo = TipoLancamento.Saida };
+        db.Lancamentos.Add(lDeB);
+        await db.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).DeleteAsync(lDeB.Id));
+        Assert.Single(db.Lancamentos); // não removido
+    }
+}

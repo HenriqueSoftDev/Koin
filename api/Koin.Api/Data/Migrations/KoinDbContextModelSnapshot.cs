@@ -68,6 +68,88 @@ namespace Koin.Api.Data.Migrations
 
                     b.ToTable("categorias", (string)null);
                 });
+
+            modelBuilder.Entity("Koin.Api.Domain.Entities.Lancamento", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CartaoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CategoriaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Classe")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("CompraId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<int?>("FormaPagamento")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Pago")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("ParcelaAtual")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ParcelaTotal")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("RecorrenciaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Recorrente")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("Valor")
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("RecorrenciaId");
+
+                    b.HasIndex("UserId", "Data");
+
+                    b.ToTable("lancamentos", (string)null);
+                });
+
+            modelBuilder.Entity("Koin.Api.Domain.Entities.Lancamento", b =>
+                {
+                    b.HasOne("Koin.Api.Domain.Entities.Categoria", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Categoria");
+                });
 #pragma warning restore 612, 618
         }
     }

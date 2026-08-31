@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Koin.Api.Common;
 using Koin.Api.Data;
 using Koin.Api.Features.Categorias;
+using Koin.Api.Features.Lancamentos;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -36,10 +37,16 @@ builder.Services.AddDbContext<KoinDbContext>(options =>
 // Origens configuraveis em Cors:AllowedOrigins (array). Em dev, inclui o Vite local.
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
                      ?? new[] { "http://localhost:5174" };
+// Padrão (regex) opcional para liberar deploys de preview da Vercel do projeto.
+// A trava principal continua sendo o JWT; o CORS é defesa em profundidade.
+var previewPattern = builder.Configuration["Cors:PreviewPattern"];
 const string CorsPolicy = "KoinFront";
 builder.Services.AddCors(options =>
     options.AddPolicy(CorsPolicy, policy =>
-        policy.WithOrigins(allowedOrigins)
+        policy.SetIsOriginAllowed(origin =>
+                  allowedOrigins.Contains(origin) ||
+                  (!string.IsNullOrWhiteSpace(previewPattern) &&
+                   System.Text.RegularExpressions.Regex.IsMatch(origin, previewPattern)))
               .AllowAnyHeader()
               .AllowAnyMethod()));
 
@@ -75,6 +82,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
+builder.Services.AddScoped<ILancamentoService, LancamentoService>();
 
 // --- Tratamento global de erros (ProblemDetails / RFC 7807) ---
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
