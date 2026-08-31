@@ -87,3 +87,130 @@ export const gastosPorForma: { forma: FormaPagto; total: number }[] = (
 
 export const fixos = lancamentos.filter((l) => l.classe === 'fixo')
 export const totalCartao = lancamentos.filter((l) => l.classe === 'cartao').reduce((s, l) => s + l.valor, 0)
+
+// ---------------- Cartões ----------------
+export interface FaturaItem {
+  descricao: string
+  valor: number
+  data: string
+  parcela?: { atual: number; total: number }
+}
+export interface Cartao {
+  id: string
+  nome: string
+  cor: string
+  limite: number
+  fechamento: number
+  vencimento: number
+  faturaAberta: number
+  itens: FaturaItem[]
+}
+export const cartoes: Cartao[] = [
+  {
+    id: 'nu',
+    nome: 'Nubank',
+    cor: 'var(--c-purple)',
+    limite: 4000,
+    fechamento: 28,
+    vencimento: 5,
+    faturaAberta: 566.4,
+    itens: [
+      { descricao: 'Notebook (Senac)', valor: 416.5, data: '2026-08-06', parcela: { atual: 2, total: 6 } },
+      { descricao: 'Tênis Netshoes', valor: 149.9, data: '2026-08-14', parcela: { atual: 1, total: 3 } },
+    ],
+  },
+  {
+    id: 'mp',
+    nome: 'Mercado Pago',
+    cor: 'var(--c-blue)',
+    limite: 2500,
+    fechamento: 20,
+    vencimento: 28,
+    faturaAberta: 44.9,
+    itens: [{ descricao: 'Netflix', valor: 44.9, data: '2026-08-15' }],
+  },
+]
+
+// ---------------- Contas & Patrimônio ----------------
+export interface Conta {
+  id: string
+  nome: string
+  tipo: 'corrente' | 'corretora'
+  cor: string
+  saldo: number
+}
+export const contas: Conta[] = [
+  { id: 'nub', nome: 'Nubank', tipo: 'corrente', cor: 'var(--c-purple)', saldo: 3820.55 },
+  { id: 'mpg', nome: 'Mercado Pago', tipo: 'corrente', cor: 'var(--c-blue)', saldo: 940.12 },
+  { id: 'rico', nome: 'Rico', tipo: 'corretora', cor: 'var(--c-teal)', saldo: 18450.0 },
+]
+export const patrimonioTotal = contas.reduce((s, c) => s + c.saldo, 0)
+export const investimentos = [
+  { classe: 'Reserva', valor: 6000, cor: 'var(--c-green)' },
+  { classe: 'Renda fixa', valor: 9450, cor: 'var(--c-blue)' },
+  { classe: 'Renda variável', valor: 3000, cor: 'var(--c-amber)' },
+]
+
+// ---------------- Metas ----------------
+export interface Aporte {
+  data: string
+  valor: number
+}
+export interface Meta {
+  id: string
+  objetivo: string
+  cor: string
+  icon: string
+  valorTotal: number
+  aportado: number
+  dataLimite: string
+  aportes: Aporte[]
+}
+export const metas: Meta[] = [
+  {
+    id: 'reserva',
+    objetivo: 'Reserva de emergência',
+    cor: 'var(--c-green)',
+    icon: 'wallet',
+    valorTotal: 20000,
+    aportado: 6000,
+    dataLimite: '2027-12',
+    aportes: [
+      { data: '2026-06-05', valor: 2000 },
+      { data: '2026-07-05', valor: 2000 },
+      { data: '2026-08-05', valor: 2000 },
+    ],
+  },
+  {
+    id: 'viagem',
+    objetivo: 'Viagem',
+    cor: 'var(--c-cyan)',
+    icon: 'ticket',
+    valorTotal: 8000,
+    aportado: 3400,
+    dataLimite: '2027-01',
+    aportes: [
+      { data: '2026-07-10', valor: 1700 },
+      { data: '2026-08-10', valor: 1700 },
+    ],
+  },
+]
+
+// ---------------- Panorama anual ----------------
+export interface MesPanorama {
+  mes: string
+  entradas: number
+  gastos: number
+  saldo: number
+  patrimonio: number
+}
+export const panorama: MesPanorama[] = [
+  { mes: 'Jan', entradas: 6800, gastos: 5100, saldo: 1700, patrimonio: 18200 },
+  { mes: 'Fev', entradas: 5200, gastos: 4600, saldo: 600, patrimonio: 18800 },
+  { mes: 'Mar', entradas: 7000, gastos: 5400, saldo: 1600, patrimonio: 20400 },
+  { mes: 'Abr', entradas: 5200, gastos: 4900, saldo: 300, patrimonio: 20700 },
+  { mes: 'Mai', entradas: 6900, gastos: 5200, saldo: 1700, patrimonio: 22400 },
+  { mes: 'Jun', entradas: 5200, gastos: 4300, saldo: 900, patrimonio: 23300 },
+  { mes: 'Jul', entradas: 7000, gastos: 5000, saldo: 2000, patrimonio: 21500 },
+  { mes: 'Ago', entradas: 7000, gastos: 2844, saldo: 4156, patrimonio: 23210 },
+]

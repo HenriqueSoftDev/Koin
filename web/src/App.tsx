@@ -4,22 +4,49 @@ import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
 import { Lancamentos } from './pages/Lancamentos'
 import { NovoLancamento } from './pages/NovoLancamento'
-import { EmBreve } from './pages/EmBreve'
+import { Cartoes } from './pages/Cartoes'
+import { CartaoDetalhe } from './pages/CartaoDetalhe'
+import { NovoCartao } from './pages/NovoCartao'
+import { Patrimonio } from './pages/Patrimonio'
+import { Transferencia } from './pages/Transferencia'
+import { NovaConta } from './pages/NovaConta'
+import { Metas } from './pages/Metas'
+import { MetaDetalhe } from './pages/MetaDetalhe'
+import { NovaMeta } from './pages/NovaMeta'
+import { Categorias } from './pages/Categorias'
+import { NovaCategoria } from './pages/NovaCategoria'
+import { Panorama } from './pages/Panorama'
+import { Mais } from './pages/Mais'
+import { Configuracoes } from './pages/Configuracoes'
 
-// Nota: o gate de autenticação (redirecionar para /login sem sessão do Supabase)
-// será ligado quando a anon key estiver configurada. Por ora, todas as telas
-// ficam navegáveis para validação visual.
+// Nota: o gate de sessão (redirecionar para /login sem login) será ligado ao
+// conectar os dados reais; por ora as telas ficam navegáveis para validação.
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+
+      {/* Telas cheias (com voltar) */}
       <Route path="/lancamentos/novo" element={<NovoLancamento />} />
+      <Route path="/cartoes/novo" element={<NovoCartao />} />
+      <Route path="/cartoes/:id" element={<CartaoDetalhe />} />
+      <Route path="/patrimonio/transferencia" element={<Transferencia />} />
+      <Route path="/patrimonio/conta" element={<NovaConta />} />
+      <Route path="/metas" element={<Metas />} />
+      <Route path="/metas/nova" element={<NovaMeta />} />
+      <Route path="/metas/:id" element={<MetaDetalhe />} />
+      <Route path="/categorias" element={<Categorias />} />
+      <Route path="/categorias/nova" element={<NovaCategoria />} />
+      <Route path="/panorama" element={<Panorama />} />
+      <Route path="/config" element={<Configuracoes />} />
+
+      {/* Telas com navegação inferior */}
       <Route element={<AppShell />}>
         <Route index element={<Dashboard />} />
         <Route path="/lancamentos" element={<Lancamentos />} />
-        <Route path="/cartoes" element={<EmBreve titulo="Cartões" />} />
-        <Route path="/patrimonio" element={<EmBreve titulo="Patrimônio" />} />
-        <Route path="/mais" element={<EmBreve titulo="Mais" />} />
+        <Route path="/cartoes" element={<Cartoes />} />
+        <Route path="/patrimonio" element={<Patrimonio />} />
+        <Route path="/mais" element={<Mais />} />
       </Route>
     </Routes>
   )
