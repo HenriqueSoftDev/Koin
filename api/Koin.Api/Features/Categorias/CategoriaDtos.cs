@@ -8,6 +8,7 @@ public record CategoriaResponse(
     Guid Id,
     string Nome,
     string Cor,
+    string Icon,
     string? Descricao,
     TipoCategoria Tipo);
 
@@ -19,6 +20,9 @@ public record CreateCategoriaRequest(
     [property: Required]
     [property: MaxLength(32)]
     string Cor,
+    [property: Required]
+    [property: MaxLength(40)]
+    string Icon,
     [property: MaxLength(280)]
     string? Descricao,
     [property: EnumDataType(typeof(TipoCategoria))]
@@ -32,5 +36,8 @@ public record UpdateCategoriaRequest(
     [property: Required]
     [property: MaxLength(32)]
     string Cor,
+    [property: Required]
+    [property: MaxLength(40)]
+    string Icon,
     [property: MaxLength(280)]
     string? Descricao);

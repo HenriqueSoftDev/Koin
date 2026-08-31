@@ -10,6 +10,9 @@ public class Categoria : BaseEntity
     /// <summary>Cor de exibição (token/hex, ex.: "#3aa0e3").</summary>
     public string Cor { get; set; } = string.Empty;
 
+    /// <summary>Chave do ícone exibido no front (ex.: "cart", "home").</summary>
+    public string Icon { get; set; } = string.Empty;
+
     public string? Descricao { get; set; }
 
     public TipoCategoria Tipo { get; set; }

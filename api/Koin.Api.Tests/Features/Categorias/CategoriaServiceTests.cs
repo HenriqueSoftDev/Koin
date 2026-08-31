@@ -22,10 +22,11 @@ public class CategoriaServiceTests
         var service = ServiceFor(db, UserA);
 
         var criada = await service.CreateAsync(
-            new CreateCategoriaRequest("Mercado", "#2fb46e", "compras do mês", TipoCategoria.Despesa));
+            new CreateCategoriaRequest("Mercado", "#2fb46e", "cart", "compras do mês", TipoCategoria.Despesa));
 
         Assert.NotEqual(Guid.Empty, criada.Id);
         Assert.Equal("Mercado", criada.Nome);
+        Assert.Equal("cart", criada.Icon);
 
         var persistida = Assert.Single(db.Categorias);
         Assert.Equal(UserA, persistida.UserId); // veio do "token", não do request
@@ -38,10 +39,11 @@ public class CategoriaServiceTests
         var service = ServiceFor(db, UserA);
 
         var criada = await service.CreateAsync(
-            new CreateCategoriaRequest("  Lazer  ", "  #22b8cf ", "  ", TipoCategoria.Despesa));
+            new CreateCategoriaRequest("  Lazer  ", "  #22b8cf ", "  ticket  ", "  ", TipoCategoria.Despesa));
 
         Assert.Equal("Lazer", criada.Nome);
         Assert.Equal("#22b8cf", criada.Cor);
+        Assert.Equal("ticket", criada.Icon);
     }
 
     [Fact]
@@ -81,7 +83,7 @@ public class CategoriaServiceTests
         await db.SaveChangesAsync();
 
         var atualizada = await ServiceFor(db, UserA)
-            .UpdateAsync(cat.Id, new UpdateCategoriaRequest("Supermercado", "#2fb46e", "nova desc"));
+            .UpdateAsync(cat.Id, new UpdateCategoriaRequest("Supermercado", "#2fb46e", "cart", "nova desc"));
 
         Assert.Equal("Supermercado", atualizada.Nome);
         Assert.Equal("#2fb46e", atualizada.Cor);
@@ -97,7 +99,7 @@ public class CategoriaServiceTests
         await db.SaveChangesAsync();
 
         await Assert.ThrowsAsync<NotFoundException>(() =>
-            ServiceFor(db, UserA).UpdateAsync(deB.Id, new UpdateCategoriaRequest("Hack", "#0", null)));
+            ServiceFor(db, UserA).UpdateAsync(deB.Id, new UpdateCategoriaRequest("Hack", "#0", "x", null)));
 
         Assert.Equal("Secreta", db.Categorias.Single().Nome); // inalterada
     }

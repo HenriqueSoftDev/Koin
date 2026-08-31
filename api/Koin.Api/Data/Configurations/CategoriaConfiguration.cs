@@ -15,6 +15,7 @@ public class CategoriaConfiguration : IEntityTypeConfiguration<Categoria>
         builder.Property(c => c.UserId).IsRequired().HasMaxLength(64);
         builder.Property(c => c.Nome).IsRequired().HasMaxLength(60);
         builder.Property(c => c.Cor).IsRequired().HasMaxLength(32);
+        builder.Property(c => c.Icon).IsRequired().HasMaxLength(40);
         builder.Property(c => c.Descricao).HasMaxLength(280);
         builder.Property(c => c.Tipo).HasConversion<int>();
 

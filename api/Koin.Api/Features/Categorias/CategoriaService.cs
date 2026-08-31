@@ -45,6 +45,7 @@ public class CategoriaService : ICategoriaService
             UserId = _currentUser.Id,
             Nome = request.Nome.Trim(),
             Cor = request.Cor.Trim(),
+            Icon = request.Icon.Trim(),
             Descricao = request.Descricao?.Trim(),
             Tipo = request.Tipo,
         };
@@ -60,6 +61,7 @@ public class CategoriaService : ICategoriaService
 
         categoria.Nome = request.Nome.Trim();
         categoria.Cor = request.Cor.Trim();
+        categoria.Icon = request.Icon.Trim();
         categoria.Descricao = request.Descricao?.Trim();
 
         await _db.SaveChangesAsync(ct);
@@ -80,5 +82,5 @@ public class CategoriaService : ICategoriaService
     }
 
     private static CategoriaResponse ToResponse(Categoria c) =>
-        new(c.Id, c.Nome, c.Cor, c.Descricao, c.Tipo);
+        new(c.Id, c.Nome, c.Cor, c.Icon, c.Descricao, c.Tipo);
 }

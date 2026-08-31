@@ -40,6 +40,11 @@ namespace Koin.Api.Data.Migrations
                         .HasMaxLength(280)
                         .HasColumnType("character varying(280)");
 
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasMaxLength(60)
