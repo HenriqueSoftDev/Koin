@@ -25,7 +25,7 @@ public class LancamentoServiceTests
 
     private static CreateLancamentoRequest SaidaVariavel(Guid? categoriaId = null) =>
         new(new DateOnly(2026, 8, 10), "Compras", 120.50m, TipoLancamento.Saida,
-            ClasseSaida.Variavel, FormaPagamento.Pix, Pago: false, categoriaId, Recorrente: false);
+            ClasseSaida.Variavel, FormaPagamento.Pix, Pago: false, categoriaId, Recorrente: false, CartaoId: null, Parcelas: null);
 
     [Fact]
     public async Task CreateAsync_deve_persistir_com_userId_do_usuario_atual()
@@ -43,7 +43,7 @@ public class LancamentoServiceTests
     {
         using var db = TestDb.Create();
         var req = new CreateLancamentoRequest(new DateOnly(2026, 8, 5), "Salário", 5000m,
-            TipoLancamento.Entrada, ClasseSaida.Fixo, FormaPagamento.Debito, Pago: false, null, Recorrente: true);
+            TipoLancamento.Entrada, ClasseSaida.Fixo, FormaPagamento.Debito, Pago: false, null, Recorrente: true, CartaoId: null, Parcelas: null);
 
         var criado = await ServiceFor(db, UserA).CreateAsync(req);
 
@@ -121,7 +121,7 @@ public class LancamentoServiceTests
     {
         using var db = TestDb.Create();
         var req = new CreateLancamentoRequest(new DateOnly(2026, 8, 5), "Salário", 5000m,
-            TipoLancamento.Entrada, null, null, Pago: false, null, Recorrente: true);
+            TipoLancamento.Entrada, null, null, Pago: false, null, Recorrente: true, CartaoId: null, Parcelas: null);
 
         var criado = await ServiceFor(db, UserA).CreateAsync(req);
 
@@ -132,5 +132,46 @@ public class LancamentoServiceTests
         Assert.Contains(serie, l => l.Data == new DateOnly(2026, 8, 5)); // mês inicial
         Assert.Contains(serie, l => l.Data == new DateOnly(2027, 7, 5)); // 12º mês
         Assert.Equal(new DateOnly(2026, 8, 5), criado.Data); // retorna o do mês pedido
+    }
+
+    [Fact]
+    public async Task CreateAsync_compra_no_cartao_deve_materializar_parcelas_nas_faturas()
+    {
+        using var db = TestDb.Create();
+        var cartao = new Cartao { UserId = UserA, Nome = "Nubank", Cor = "#7c5ce0", Limite = 4000, DiaFechamento = 28, DiaVencimento = 5 };
+        db.Cartoes.Add(cartao);
+        await db.SaveChangesAsync();
+
+        var req = new CreateLancamentoRequest(new DateOnly(2026, 8, 6), "Notebook", 600m, TipoLancamento.Saida,
+            ClasseSaida.Cartao, null, Pago: false, null, Recorrente: false, CartaoId: cartao.Id, Parcelas: 3);
+
+        await ServiceFor(db, UserA).CreateAsync(req);
+
+        var parcelas = db.Lancamentos.Where(l => l.CartaoId == cartao.Id).OrderBy(l => l.Data).ToList();
+        Assert.Equal(3, parcelas.Count);
+        Assert.Single(parcelas.Select(p => p.CompraId).Distinct()); // mesma compra
+        Assert.Equal(600m, parcelas.Sum(p => p.Valor)); // soma bate com o total
+        Assert.Equal(8, parcelas[0].Data.Month); // compra em 06 <= fechamento 28 -> ago
+        Assert.Equal(10, parcelas[2].Data.Month); // 3ª parcela -> out
+        Assert.All(parcelas, p =>
+        {
+            Assert.Equal(ClasseSaida.Cartao, p.Classe);
+            Assert.Equal(FormaPagamento.Cartao, p.FormaPagamento);
+            Assert.Equal(3, p.ParcelaTotal);
+        });
+    }
+
+    [Fact]
+    public async Task CreateAsync_cartao_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var cartaoB = new Cartao { UserId = UserB, Nome = "Secreto", Cor = "#1", Limite = 1000, DiaFechamento = 10, DiaVencimento = 20 };
+        db.Cartoes.Add(cartaoB);
+        await db.SaveChangesAsync();
+
+        var req = new CreateLancamentoRequest(new DateOnly(2026, 8, 6), "Hack", 100m, TipoLancamento.Saida,
+            ClasseSaida.Cartao, null, Pago: false, null, Recorrente: false, CartaoId: cartaoB.Id, Parcelas: 1);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).CreateAsync(req));
     }
 }

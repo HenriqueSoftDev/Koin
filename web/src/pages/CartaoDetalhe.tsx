@@ -1,27 +1,41 @@
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
-import { formatBRL, formatDayMonth } from '../lib/format'
-import { cartoes } from '../data/sample'
+import { CategoryIcon } from '../components/CategoryIcon'
+import { formatBRL, formatDayMonth, MESES } from '../lib/format'
+import { getCartao, getFatura, type Cartao, type Fatura } from '../features/cartoes'
+
+const hoje = new Date()
 
 export function CartaoDetalhe() {
   const navigate = useNavigate()
   const { id } = useParams()
-  const cartao = cartoes.find((c) => c.id === id)
+  const [cartao, setCartao] = useState<Cartao | null>(null)
+  const [fatura, setFatura] = useState<Fatura | null>(null)
+  const [ano, setAno] = useState(hoje.getFullYear())
+  const [mes, setMes] = useState(hoje.getMonth() + 1)
+  const [status, setStatus] = useState<'carregando' | 'ok' | 'erro'>('carregando')
 
-  if (!cartao) {
-    return (
-      <div style={{ maxWidth: 'var(--maxw)', margin: '0 auto' }}>
-        <div className="topbar">
-          <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
-            <Icon name="chevron-left" size={20} />
-          </button>
-          <span className="topbar__title">Cartão</span>
-        </div>
-        <div className="empty">
-          <p>Cartão não encontrado.</p>
-        </div>
-      </div>
-    )
+  const carregar = useCallback(() => {
+    if (!id) return
+    setStatus('carregando')
+    Promise.all([getCartao(id), getFatura(id, ano, mes)])
+      .then(([c, f]) => {
+        setCartao(c)
+        setFatura(f)
+        setStatus('ok')
+      })
+      .catch(() => setStatus('erro'))
+  }, [id, ano, mes])
+
+  useEffect(() => {
+    carregar()
+  }, [carregar])
+
+  function mudarMes(delta: number) {
+    const d = new Date(ano, mes - 1 + delta, 1)
+    setAno(d.getFullYear())
+    setMes(d.getMonth() + 1)
   }
 
   return (
@@ -30,54 +44,64 @@ export function CartaoDetalhe() {
         <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
           <Icon name="chevron-left" size={20} />
         </button>
-        <span className="topbar__title">{cartao.nome}</span>
+        <span className="topbar__title">{cartao?.nome ?? 'Cartão'}</span>
       </div>
 
-      <div className="hero" style={{ background: cartao.cor }}>
-        <div className="hero__label">Fatura aberta</div>
-        <div className="hero__value tnum">{formatBRL(cartao.faturaAberta)}</div>
-        <div className="hero__row">
-          <div>
-            <span>Fechamento</span>
-            <b>dia {cartao.fechamento}</b>
-          </div>
-          <div>
-            <span>Vencimento</span>
-            <b>dia {cartao.vencimento}</b>
-          </div>
-          <div>
-            <span>Limite</span>
-            <b className="tnum">{formatBRL(cartao.limite)}</b>
+      {status === 'erro' && <div className="empty"><div className="empty__ring" /><h3>Não foi possível carregar</h3></div>}
+
+      {cartao && (
+        <div className="hero" style={{ background: cartao.cor }}>
+          <div className="hero__label">Fatura de {MESES[mes - 1]}</div>
+          <div className="hero__value tnum">{formatBRL(fatura?.total ?? 0)}</div>
+          <div className="hero__row">
+            <div><span>Fechamento</span><b>dia {cartao.diaFechamento}</b></div>
+            <div><span>Vencimento</span><b>dia {cartao.diaVencimento}</b></div>
+            <div><span>Limite</span><b className="tnum">{formatBRL(cartao.limite)}</b></div>
           </div>
         </div>
+      )}
+
+      <div className="month">
+        <button className="month__btn" onClick={() => mudarMes(-1)} aria-label="Mês anterior">
+          <Icon name="chevron-left" size={18} />
+        </button>
+        <span className="month__label">{MESES[mes - 1]} {ano}</span>
+        <button className="month__btn" onClick={() => mudarMes(1)} aria-label="Próximo mês">
+          <Icon name="chevron-right" size={18} />
+        </button>
       </div>
 
-      <div className="section">
+      <div className="section" style={{ paddingTop: 0 }}>
         <div className="section__title">Lançamentos da fatura</div>
-        <div className="card card--pad">
-          <div className="rows">
-            {cartao.itens.map((it, i) => (
-              <div className="row" key={i}>
-                <div className="row__body">
-                  <div className="row__title">{it.descricao}</div>
-                  <div className="row__meta">
-                    {formatDayMonth(it.data)}
-                    {it.parcela && (
-                      <span className="pill pill--muted" style={{ padding: '1px 7px' }}>
-                        {it.parcela.atual}/{it.parcela.total}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className="row__value tnum">{formatBRL(it.valor)}</div>
-              </div>
-            ))}
+        {status === 'carregando' && <div className="empty"><p>Carregando…</p></div>}
+        {status === 'ok' && fatura && fatura.itens.length === 0 && (
+          <div className="empty" style={{ padding: '30px 24px' }}>
+            <p>Nenhum lançamento nesta fatura.</p>
           </div>
-        </div>
-      </div>
-
-      <div className="section">
-        <button className="btn btn--outline">Ver faturas anteriores</button>
+        )}
+        {fatura && fatura.itens.length > 0 && (
+          <div className="card card--pad">
+            <div className="rows">
+              {fatura.itens.map((it) => (
+                <div className="row" key={it.id}>
+                  {it.categoria && <CategoryIcon icon={it.categoria.icon} cor={it.categoria.cor} small />}
+                  <div className="row__body">
+                    <div className="row__title">{it.descricao}</div>
+                    <div className="row__meta">
+                      {formatDayMonth(it.data)}
+                      {it.parcelaAtual && it.parcelaTotal && (
+                        <span className="pill pill--muted" style={{ padding: '1px 7px' }}>
+                          {it.parcelaAtual}/{it.parcelaTotal}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="row__value tnum">{formatBRL(it.valor)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

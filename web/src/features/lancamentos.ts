@@ -36,6 +36,8 @@ export interface CreateLancamentoInput {
   pago: boolean
   categoriaId?: string | null
   recorrente: boolean
+  cartaoId?: string | null
+  parcelas?: number | null
 }
 
 async function parse<T>(res: Response): Promise<T> {

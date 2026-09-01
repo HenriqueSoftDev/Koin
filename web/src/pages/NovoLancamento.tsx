@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon'
 import { formatBRL } from '../lib/format'
 import { listCategorias, type Categoria } from '../features/categorias'
 import { createLancamento, type ClasseSaida, type FormaPagamento } from '../features/lancamentos'
+import { listCartoes, type Cartao } from '../features/cartoes'
 
 type Tipo = 'entrada' | 'saida'
 type ClasseUi = 'fixo' | 'variavel' | 'cartao'
@@ -36,13 +37,16 @@ export function NovoLancamento() {
   const [pago, setPago] = useState(true)
   const [recorrente, setRecorrente] = useState(false)
   const [parcelas, setParcelas] = useState('1')
+  const [cartaoId, setCartaoId] = useState('')
 
   const [categorias, setCategorias] = useState<Categoria[]>([])
+  const [cartoes, setCartoes] = useState<Cartao[]>([])
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
 
   useEffect(() => {
     listCategorias().then(setCategorias).catch(() => setCategorias([]))
+    listCartoes().then(setCartoes).catch(() => setCartoes([]))
   }, [])
 
   const valorNum = Number(valor.replace(/\./g, '').replace(',', '.')) || 0
@@ -57,10 +61,15 @@ export function NovoLancamento() {
       setErro('Informe a descrição.')
       return
     }
+    if (tipo === 'saida' && classe === 'cartao' && !cartaoId) {
+      setErro('Selecione o cartão.')
+      return
+    }
     setErro('')
     setSalvando(true)
     try {
       const saida = tipo === 'saida'
+      const cartao = saida && classe === 'cartao'
       await createLancamento({
         data,
         descricao: descricao.trim(),
@@ -77,6 +86,8 @@ export function NovoLancamento() {
         pago: !saida ? true : classe === 'fixo' ? pago : true,
         categoriaId: categoriaId || null,
         recorrente: !saida || classe === 'fixo' ? recorrente : false,
+        cartaoId: cartao ? cartaoId : null,
+        parcelas: cartao ? Number(parcelas) : null,
       })
       navigate(-1)
     } catch (e) {
@@ -192,19 +203,38 @@ export function NovoLancamento() {
             )}
 
             {classe === 'cartao' && (
-              <div className="field-row">
-                <label className="field">
-                  <span className="field__label">Parcelas</span>
-                  <select className="select" value={parcelas} onChange={(e) => setParcelas(e.target.value)}>
-                    {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
-                      <option key={n} value={n}>{n}x</option>
-                    ))}
-                  </select>
-                </label>
-                <div className="field" style={{ display: 'flex', alignItems: 'flex-end' }}>
-                  <p className="page__sub" style={{ margin: '0 0 12px' }}>Faturas por cartão chegam na próxima etapa.</p>
-                </div>
-              </div>
+              <>
+                {cartoes.length === 0 ? (
+                  <div className="card card--pad" style={{ background: 'var(--surface-3)', fontSize: 13, color: 'var(--ink-2)' }}>
+                    Nenhum cartão cadastrado. Cadastre um em <b>Cartões</b> para lançar compras parceladas.
+                  </div>
+                ) : (
+                  <div className="field-row">
+                    <label className="field">
+                      <span className="field__label">Cartão</span>
+                      <select className="select" value={cartaoId} onChange={(e) => setCartaoId(e.target.value)}>
+                        <option value="">Selecione</option>
+                        {cartoes.map((c) => (
+                          <option key={c.id} value={c.id}>{c.nome}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="field">
+                      <span className="field__label">Parcelas</span>
+                      <select className="select" value={parcelas} onChange={(e) => setParcelas(e.target.value)}>
+                        {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                          <option key={n} value={n}>{n}x</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                )}
+                {Number(parcelas) > 1 && valorNum > 0 && (
+                  <p className="page__sub" style={{ margin: '0 2px 8px' }}>
+                    {parcelas}x de {formatBRL(valorNum / Number(parcelas))} — distribuídas nas próximas faturas.
+                  </p>
+                )}
+              </>
             )}
           </>
         )}

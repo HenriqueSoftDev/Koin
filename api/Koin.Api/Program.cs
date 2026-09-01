@@ -84,6 +84,7 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 builder.Services.AddScoped<ILancamentoService, LancamentoService>();
 builder.Services.AddScoped<Koin.Api.Features.Dashboard.IDashboardService, Koin.Api.Features.Dashboard.DashboardService>();
+builder.Services.AddScoped<Koin.Api.Features.Cartoes.ICartaoService, Koin.Api.Features.Cartoes.CartaoService>();
 
 // --- Tratamento global de erros (ProblemDetails / RFC 7807) ---
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

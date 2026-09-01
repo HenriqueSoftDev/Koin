@@ -43,19 +43,13 @@ public class LancamentoService : ILancamentoService
     {
         var categoria = await ResolveCategoriaAsync(request.CategoriaId, ct);
 
-        // Recorrente: materializa a série (mês atual + próximos), agrupada por RecorrenciaId.
-        // Não recorrente: um único lançamento.
-        Lancamento? primeiro = null;
-        if (request.Recorrente)
-        {
-            var recorrenciaId = Guid.NewGuid();
-            for (var i = 0; i < HorizonteRecorrencia; i++)
-            {
-                var l = BuildLancamento(request, categoria, request.Data.AddMonths(i), recorrenciaId);
-                _db.Lancamentos.Add(l);
-                primeiro ??= l;
-            }
-        }
+        // Três casos: compra no cartão (materializa parcelas nas faturas), recorrente
+        // (materializa 12 meses) ou lançamento único.
+        Lancamento? primeiro;
+        if (request.Tipo == TipoLancamento.Saida && request.Classe == ClasseSaida.Cartao)
+            primeiro = await AddCompraCartaoAsync(request, categoria, ct);
+        else if (request.Recorrente)
+            primeiro = AddSerieRecorrente(request, categoria);
         else
         {
             primeiro = BuildLancamento(request, categoria, request.Data, recorrenciaId: null);
@@ -63,7 +57,54 @@ public class LancamentoService : ILancamentoService
         }
 
         await _db.SaveChangesAsync(ct);
-        return ToResponse(primeiro!, categoria);
+        return ToResponse(primeiro, categoria);
+    }
+
+    private Lancamento AddSerieRecorrente(CreateLancamentoRequest request, Categoria? categoria)
+    {
+        var recorrenciaId = Guid.NewGuid();
+        Lancamento? primeiro = null;
+        for (var i = 0; i < HorizonteRecorrencia; i++)
+        {
+            var l = BuildLancamento(request, categoria, request.Data.AddMonths(i), recorrenciaId);
+            _db.Lancamentos.Add(l);
+            primeiro ??= l;
+        }
+        return primeiro!;
+    }
+
+    private async Task<Lancamento> AddCompraCartaoAsync(CreateLancamentoRequest request, Categoria? categoria, CancellationToken ct)
+    {
+        var cartao = await _db.Cartoes.AsNoTracking().FirstOrDefaultAsync(c => c.Id == request.CartaoId && c.UserId == _currentUser.Id, ct)
+                     ?? throw new NotFoundException("Cartão", request.CartaoId ?? Guid.Empty);
+
+        var n = request.Parcelas is int p && p > 0 ? p : 1;
+        var valores = Faturas.Parcelar(request.Valor, n);
+        var compraId = Guid.NewGuid();
+        Lancamento? primeiro = null;
+
+        for (var i = 0; i < n; i++)
+        {
+            var l = new Lancamento
+            {
+                UserId = _currentUser.Id,
+                Data = Faturas.DataParcela(request.Data, cartao.DiaFechamento, i),
+                Descricao = request.Descricao.Trim(),
+                Valor = valores[i],
+                Tipo = TipoLancamento.Saida,
+                Classe = ClasseSaida.Cartao,
+                FormaPagamento = FormaPagamento.Cartao,
+                Pago = false,
+                CategoriaId = categoria?.Id,
+                CartaoId = cartao.Id,
+                CompraId = compraId,
+                ParcelaAtual = i + 1,
+                ParcelaTotal = n,
+            };
+            _db.Lancamentos.Add(l);
+            primeiro ??= l;
+        }
+        return primeiro!;
     }
 
     private Lancamento BuildLancamento(CreateLancamentoRequest request, Categoria? categoria, DateOnly data, Guid? recorrenciaId)

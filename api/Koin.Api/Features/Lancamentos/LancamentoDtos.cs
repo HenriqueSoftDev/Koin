@@ -33,7 +33,10 @@ public record CreateLancamentoRequest(
     FormaPagamento? FormaPagamento,
     bool Pago,
     Guid? CategoriaId,
-    bool Recorrente);
+    bool Recorrente,
+    Guid? CartaoId,
+    [Range(1, 24)]
+    int? Parcelas);
 
 public record UpdateLancamentoRequest(
     DateOnly Data,
