@@ -28,6 +28,12 @@ public class CategoriasController : ControllerBase
     public async Task<ActionResult<CategoriaResponse>> Get(Guid id, CancellationToken ct)
         => Ok(await _service.GetAsync(id, ct));
 
+    /// <summary>Cria o conjunto padrão de categorias (idempotente).</summary>
+    [HttpPost("padrao")]
+    [ProducesResponseType(typeof(IReadOnlyList<CategoriaResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<CategoriaResponse>>> SeedDefaults(CancellationToken ct)
+        => Ok(await _service.SeedDefaultsAsync(ct));
+
     [HttpPost]
     [ProducesResponseType(typeof(CategoriaResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

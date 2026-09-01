@@ -36,15 +36,43 @@ public class LancamentoService : ILancamentoService
             .ToListAsync(ct);
     }
 
+    /// <summary>Quantas ocorrências futuras uma recorrência materializa (o mês atual + 11).</summary>
+    private const int HorizonteRecorrencia = 12;
+
     public async Task<LancamentoResponse> CreateAsync(CreateLancamentoRequest request, CancellationToken ct = default)
     {
         var categoria = await ResolveCategoriaAsync(request.CategoriaId, ct);
-        var entrada = request.Tipo == TipoLancamento.Entrada;
 
-        var lancamento = new Lancamento
+        // Recorrente: materializa a série (mês atual + próximos), agrupada por RecorrenciaId.
+        // Não recorrente: um único lançamento.
+        Lancamento? primeiro = null;
+        if (request.Recorrente)
+        {
+            var recorrenciaId = Guid.NewGuid();
+            for (var i = 0; i < HorizonteRecorrencia; i++)
+            {
+                var l = BuildLancamento(request, categoria, request.Data.AddMonths(i), recorrenciaId);
+                _db.Lancamentos.Add(l);
+                primeiro ??= l;
+            }
+        }
+        else
+        {
+            primeiro = BuildLancamento(request, categoria, request.Data, recorrenciaId: null);
+            _db.Lancamentos.Add(primeiro);
+        }
+
+        await _db.SaveChangesAsync(ct);
+        return ToResponse(primeiro!, categoria);
+    }
+
+    private Lancamento BuildLancamento(CreateLancamentoRequest request, Categoria? categoria, DateOnly data, Guid? recorrenciaId)
+    {
+        var entrada = request.Tipo == TipoLancamento.Entrada;
+        return new Lancamento
         {
             UserId = _currentUser.Id,
-            Data = request.Data,
+            Data = data,
             Descricao = request.Descricao.Trim(),
             Valor = request.Valor,
             Tipo = request.Tipo,
@@ -53,11 +81,8 @@ public class LancamentoService : ILancamentoService
             Pago = entrada ? true : request.Pago,
             CategoriaId = categoria?.Id,
             Recorrente = request.Recorrente,
+            RecorrenciaId = recorrenciaId,
         };
-
-        _db.Lancamentos.Add(lancamento);
-        await _db.SaveChangesAsync(ct);
-        return ToResponse(lancamento, categoria);
     }
 
     public async Task<LancamentoResponse> UpdateAsync(Guid id, UpdateLancamentoRequest request, CancellationToken ct = default)

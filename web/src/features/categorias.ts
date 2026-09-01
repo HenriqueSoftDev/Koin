@@ -39,6 +39,10 @@ export function createCategoria(input: CreateCategoriaInput): Promise<Categoria>
   }).then((r) => parse<Categoria>(r))
 }
 
+export function seedCategoriasPadrao(): Promise<Categoria[]> {
+  return apiFetch('/categorias/padrao', { method: 'POST' }).then((r) => parse<Categoria[]>(r))
+}
+
 export function deleteCategoria(id: string): Promise<void> {
   return apiFetch(`/categorias/${id}`, { method: 'DELETE' }).then((r) => {
     if (!r.ok && r.status !== 204) throw new Error(`Erro ${r.status}`)

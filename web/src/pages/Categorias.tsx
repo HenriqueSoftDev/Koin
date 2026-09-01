@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { CategoryIcon } from '../components/CategoryIcon'
-import { deleteCategoria, listCategorias, type Categoria } from '../features/categorias'
+import { deleteCategoria, listCategorias, seedCategoriasPadrao, type Categoria } from '../features/categorias'
 
 export function Categorias() {
   const navigate = useNavigate()
@@ -79,6 +79,15 @@ export function Categorias() {
               <div className="empty__ring" />
               <h3>Nenhuma categoria</h3>
               <p>Crie sua primeira categoria de {tab === 'Despesa' ? 'despesa' : 'receita'}.</p>
+              {categorias.length === 0 && (
+                <button
+                  className="btn btn--outline"
+                  style={{ maxWidth: 240, margin: '16px auto 0' }}
+                  onClick={() => seedCategoriasPadrao().then((data) => setCategorias(data)).catch(() => {})}
+                >
+                  <Icon name="sparkles" size={17} /> Criar categorias padrão
+                </button>
+              )}
             </div>
           ) : (
             <div className="card card--pad">

@@ -83,6 +83,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 builder.Services.AddScoped<ILancamentoService, LancamentoService>();
+builder.Services.AddScoped<Koin.Api.Features.Dashboard.IDashboardService, Koin.Api.Features.Dashboard.DashboardService>();
 
 // --- Tratamento global de erros (ProblemDetails / RFC 7807) ---
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

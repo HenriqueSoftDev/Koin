@@ -2,6 +2,7 @@ using Koin.Api.Common;
 using Koin.Api.Common.Exceptions;
 using Koin.Api.Data;
 using Koin.Api.Domain.Entities;
+using Koin.Api.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Koin.Api.Features.Categorias;
@@ -74,6 +75,41 @@ public class CategoriaService : ICategoriaService
         _db.Categorias.Remove(categoria);
         await _db.SaveChangesAsync(ct);
     }
+
+    public async Task<IReadOnlyList<CategoriaResponse>> SeedDefaultsAsync(CancellationToken ct = default)
+    {
+        var jaTem = await _db.Categorias.AnyAsync(c => c.UserId == _currentUser.Id, ct);
+        if (jaTem)
+            return await ListAsync(ct); // idempotente: não duplica
+
+        var padrao = Defaults.Select(d => new Categoria
+        {
+            UserId = _currentUser.Id,
+            Nome = d.Nome,
+            Cor = d.Cor,
+            Icon = d.Icon,
+            Tipo = d.Tipo,
+        });
+
+        _db.Categorias.AddRange(padrao);
+        await _db.SaveChangesAsync(ct);
+        return await ListAsync(ct);
+    }
+
+    private static readonly (string Nome, string Cor, string Icon, TipoCategoria Tipo)[] Defaults =
+    [
+        ("Alimentação", "var(--c-pink)", "utensils", TipoCategoria.Despesa),
+        ("Mercado", "var(--c-green)", "cart", TipoCategoria.Despesa),
+        ("Assinaturas", "var(--c-purple)", "repeat", TipoCategoria.Despesa),
+        ("Casa", "var(--c-blue)", "home", TipoCategoria.Despesa),
+        ("Uber / transporte", "var(--c-indigo)", "car", TipoCategoria.Despesa),
+        ("Lazer", "var(--c-cyan)", "ticket", TipoCategoria.Despesa),
+        ("Saúde", "var(--c-teal)", "heart", TipoCategoria.Despesa),
+        ("Beleza", "var(--c-red)", "sparkles", TipoCategoria.Despesa),
+        ("Desenvolvimento", "var(--c-amber)", "book", TipoCategoria.Despesa),
+        ("Salário", "var(--c-green)", "wallet", TipoCategoria.Receita),
+        ("Adiantamento", "var(--c-amber)", "wallet", TipoCategoria.Receita),
+    ];
 
     private async Task<Categoria> FindOwnedAsync(Guid id, CancellationToken ct)
     {

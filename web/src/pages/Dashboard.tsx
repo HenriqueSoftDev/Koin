@@ -1,28 +1,52 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { DonutChart } from '../components/DonutChart'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { Icon } from '../components/Icon'
 import { formatBRL, MESES } from '../lib/format'
-import {
-  fixos,
-  gastosMes,
-  gastosPorCategoria,
-  gastosPorForma,
-  getCategoria,
-  receitasMes,
-  saldoMes,
-  totalCartao,
-} from '../data/sample'
+import { getDashboard, type Dashboard as DashboardData } from '../features/dashboard'
+import { formaLabel, setPago } from '../features/lancamentos'
+
+const hoje = new Date()
 
 export function Dashboard() {
-  const [mes, setMes] = useState(7) // Agosto (0-index)
-  const [pagos, setPagos] = useState<Record<string, boolean>>(
-    Object.fromEntries(fixos.map((f) => [f.id, !!f.pago])),
-  )
+  const [ano, setAno] = useState(hoje.getFullYear())
+  const [mes, setMes] = useState(hoje.getMonth() + 1) // 1-12
+  const [data, setData] = useState<DashboardData | null>(null)
+  const [status, setStatus] = useState<'carregando' | 'ok' | 'erro'>('carregando')
 
-  const totalGastosCat = gastosPorCategoria.reduce((s, c) => s + c.total, 0)
-  const maxForma = Math.max(...gastosPorForma.map((f) => f.total), 1)
-  const fixosPagos = fixos.filter((f) => pagos[f.id]).length
+  const carregar = useCallback(() => {
+    setStatus('carregando')
+    getDashboard(ano, mes)
+      .then((d) => {
+        setData(d)
+        setStatus('ok')
+      })
+      .catch(() => setStatus('erro'))
+  }, [ano, mes])
+
+  useEffect(() => {
+    carregar()
+  }, [carregar])
+
+  function mudarMes(delta: number) {
+    const d = new Date(ano, mes - 1 + delta, 1)
+    setAno(d.getFullYear())
+    setMes(d.getMonth() + 1)
+  }
+
+  async function alternarPago(id: string, atual: boolean) {
+    try {
+      await setPago(id, !atual)
+      carregar()
+    } catch {
+      /* mantém estado atual */
+    }
+  }
+
+  const totalGastosCat = data?.porCategoria.reduce((s, c) => s + c.total, 0) ?? 0
+  const maxForma = Math.max(...(data?.porForma.map((f) => f.total) ?? [0]), 1)
+  const fixosPagos = data?.fixos.filter((f) => f.pago).length ?? 0
+  const semMovimento = status === 'ok' && data && data.receitas === 0 && data.gastos === 0
 
   return (
     <>
@@ -34,112 +58,130 @@ export function Dashboard() {
       </div>
 
       <div className="month">
-        <button className="month__btn" onClick={() => setMes((m) => (m + 11) % 12)} aria-label="Mês anterior">
+        <button className="month__btn" onClick={() => mudarMes(-1)} aria-label="Mês anterior">
           <Icon name="chevron-left" size={18} />
         </button>
-        <span className="month__label">{MESES[mes]} 2026</span>
-        <button className="month__btn" onClick={() => setMes((m) => (m + 1) % 12)} aria-label="Próximo mês">
+        <span className="month__label">{MESES[mes - 1]} {ano}</span>
+        <button className="month__btn" onClick={() => mudarMes(1)} aria-label="Próximo mês">
           <Icon name="chevron-right" size={18} />
         </button>
       </div>
 
-      <div className="hero">
-        <div className="hero__label">Saldo do mês</div>
-        <div className="hero__value tnum">{formatBRL(saldoMes)}</div>
-        <div className="hero__row">
-          <div>
-            <span>Receitas</span>
-            <b className="tnum">{formatBRL(receitasMes)}</b>
-          </div>
-          <div>
-            <span>Gastos</span>
-            <b className="tnum">{formatBRL(gastosMes)}</b>
-          </div>
-          <div>
-            <span>Fatura cartão</span>
-            <b className="tnum">{formatBRL(totalCartao)}</b>
-          </div>
-        </div>
-      </div>
+      {status === 'carregando' && <div className="empty"><p>Carregando…</p></div>}
 
-      {/* Gastos por categoria */}
-      <div className="section">
-        <div className="section__title">Gastos por categoria</div>
-        <div className="card card--pad">
-          <DonutChart
-            data={gastosPorCategoria}
-            centerLabel="Total"
-            centerValue={formatBRL(totalGastosCat)}
-          />
-          <div className="legend">
-            {gastosPorCategoria.slice(0, 6).map((c) => (
-              <div className="legend__item" key={c.nome}>
-                <span className="dot" style={{ background: c.cor }} />
-                <span className="legend__name">{c.nome}</span>
-                <span className="legend__val tnum">{formatBRL(c.total)}</span>
-                <span className="legend__pct tnum">{Math.round((c.total / totalGastosCat) * 100)}%</span>
+      {status === 'erro' && (
+        <div className="empty">
+          <div className="empty__ring" />
+          <h3>Não foi possível carregar</h3>
+          <p>Verifique sua conexão e tente de novo.</p>
+          <button className="btn btn--outline" style={{ maxWidth: 200, margin: '16px auto 0' }} onClick={carregar}>
+            Tentar novamente
+          </button>
+        </div>
+      )}
+
+      {status === 'ok' && data && (
+        <>
+          <div className="hero">
+            <div className="hero__label">Saldo do mês</div>
+            <div className="hero__value tnum">{formatBRL(data.saldo)}</div>
+            <div className="hero__row">
+              <div>
+                <span>Receitas</span>
+                <b className="tnum">{formatBRL(data.receitas)}</b>
               </div>
-            ))}
+              <div>
+                <span>Gastos</span>
+                <b className="tnum">{formatBRL(data.gastos)}</b>
+              </div>
+              <div>
+                <span>Fatura cartão</span>
+                <b className="tnum">{formatBRL(data.totalCartao)}</b>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
 
-      {/* Contas fixas */}
-      <div className="section">
-        <div className="section__title">
-          Contas fixas · {fixosPagos}/{fixos.length} pagas
-        </div>
-        <div className="card card--pad">
-          <div className="rows">
-            {fixos.map((f) => {
-              const cat = getCategoria(f.categoriaId)
-              const pago = pagos[f.id]
-              return (
-                <div className="row" key={f.id}>
-                  {cat && <CategoryIcon icon={cat.icon} cor={cat.cor} small />}
-                  <div className="row__body">
-                    <div className="row__title">{f.descricao}</div>
-                    <div className="row__meta">{cat?.nome}</div>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div className="row__value tnum">{formatBRL(f.valor)}</div>
-                    <button
-                      className={`pill ${pago ? 'pill--pos' : 'pill--warn'}`}
-                      style={{ marginTop: 4, border: 'none', cursor: 'pointer' }}
-                      onClick={() => setPagos((p) => ({ ...p, [f.id]: !p[f.id] }))}
-                    >
-                      {pago && <Icon name="check" size={12} stroke={2.6} />}
-                      {pago ? 'Pago' : 'Pendente'}
-                    </button>
+          {semMovimento ? (
+            <div className="empty">
+              <div className="empty__ring" />
+              <h3>Sem lançamentos</h3>
+              <p>Toque no “+” para registrar o primeiro lançamento do mês.</p>
+            </div>
+          ) : (
+            <>
+              {data.porCategoria.length > 0 && (
+                <div className="section">
+                  <div className="section__title">Gastos por categoria</div>
+                  <div className="card card--pad">
+                    <DonutChart data={data.porCategoria} centerLabel="Total" centerValue={formatBRL(totalGastosCat)} />
+                    <div className="legend">
+                      {data.porCategoria.slice(0, 6).map((c) => (
+                        <div className="legend__item" key={c.nome}>
+                          <span className="dot" style={{ background: c.cor }} />
+                          <span className="legend__name">{c.nome}</span>
+                          <span className="legend__val tnum">{formatBRL(c.total)}</span>
+                          <span className="legend__pct tnum">{Math.round((c.total / totalGastosCat) * 100)}%</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              )
-            })}
-          </div>
-        </div>
-      </div>
+              )}
 
-      {/* Por forma de pagamento */}
-      <div className="section">
-        <div className="section__title">Por forma de pagamento</div>
-        <div className="card card--pad">
-          <div className="hbars">
-            {gastosPorForma.map((f) => (
-              <div key={f.forma}>
-                <div className="hbar__top">
-                  <span>{f.forma}</span>
-                  <span className="tnum" style={{ fontWeight: 600 }}>
-                    {formatBRL(f.total)}
-                  </span>
+              {data.fixos.length > 0 && (
+                <div className="section">
+                  <div className="section__title">Contas fixas · {fixosPagos}/{data.fixos.length} pagas</div>
+                  <div className="card card--pad">
+                    <div className="rows">
+                      {data.fixos.map((f) => (
+                        <div className="row" key={f.id}>
+                          {f.categoria && <CategoryIcon icon={f.categoria.icon} cor={f.categoria.cor} small />}
+                          <div className="row__body">
+                            <div className="row__title">{f.descricao}</div>
+                            {f.categoria && <div className="row__meta">{f.categoria.nome}</div>}
+                          </div>
+                          <div style={{ textAlign: 'right' }}>
+                            <div className="row__value tnum">{formatBRL(f.valor)}</div>
+                            <button
+                              className={`pill ${f.pago ? 'pill--pos' : 'pill--warn'}`}
+                              style={{ marginTop: 4, border: 'none', cursor: 'pointer' }}
+                              onClick={() => alternarPago(f.id, f.pago)}
+                            >
+                              {f.pago && <Icon name="check" size={12} stroke={2.6} />}
+                              {f.pago ? 'Pago' : 'Pendente'}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-                <div className="hbar__track">
-                  <div className="hbar__fill" style={{ width: `${(f.total / maxForma) * 100}%` }} />
+              )}
+
+              {data.porForma.length > 0 && (
+                <div className="section">
+                  <div className="section__title">Por forma de pagamento</div>
+                  <div className="card card--pad">
+                    <div className="hbars">
+                      {data.porForma.map((f) => (
+                        <div key={f.forma}>
+                          <div className="hbar__top">
+                            <span>{formaLabel[f.forma]}</span>
+                            <span className="tnum" style={{ fontWeight: 600 }}>{formatBRL(f.total)}</span>
+                          </div>
+                          <div className="hbar__track">
+                            <div className="hbar__fill" style={{ width: `${(f.total / maxForma) * 100}%` }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+              )}
+            </>
+          )}
+        </>
+      )}
     </>
   )
 }

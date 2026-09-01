@@ -115,4 +115,22 @@ public class LancamentoServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).DeleteAsync(lDeB.Id));
         Assert.Single(db.Lancamentos); // não removido
     }
+
+    [Fact]
+    public async Task CreateAsync_recorrente_deve_materializar_12_meses_com_a_mesma_recorrenciaId()
+    {
+        using var db = TestDb.Create();
+        var req = new CreateLancamentoRequest(new DateOnly(2026, 8, 5), "Salário", 5000m,
+            TipoLancamento.Entrada, null, null, Pago: false, null, Recorrente: true);
+
+        var criado = await ServiceFor(db, UserA).CreateAsync(req);
+
+        var serie = db.Lancamentos.Where(l => l.UserId == UserA).ToList();
+        Assert.Equal(12, serie.Count);
+        Assert.All(serie, l => Assert.NotNull(l.RecorrenciaId));
+        Assert.Single(serie.Select(l => l.RecorrenciaId).Distinct()); // uma única série
+        Assert.Contains(serie, l => l.Data == new DateOnly(2026, 8, 5)); // mês inicial
+        Assert.Contains(serie, l => l.Data == new DateOnly(2027, 7, 5)); // 12º mês
+        Assert.Equal(new DateOnly(2026, 8, 5), criado.Data); // retorna o do mês pedido
+    }
 }
