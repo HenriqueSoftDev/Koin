@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { ChartTooltip } from '../components/ChartTooltip'
 import { formatBRL, MESES } from '../lib/format'
 import { getPanorama, type Panorama as PanoramaData } from '../features/panorama'
 
@@ -88,8 +89,9 @@ export function Panorama() {
                     <CartesianGrid vertical={false} stroke="var(--line)" />
                     <XAxis dataKey="mes" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--ink-3)' }} />
                     <YAxis tickFormatter={fmtK} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--ink-3)' }} width={40} />
-                    <Bar dataKey="entradas" fill={pos} radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="gastos" fill={neg} radius={[3, 3, 0, 0]} />
+                    <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--surface-2)' }} />
+                    <Bar name="Entradas" dataKey="entradas" fill={pos} radius={[3, 3, 0, 0]} />
+                    <Bar name="Gastos" dataKey="gastos" fill={neg} radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -109,7 +111,8 @@ export function Panorama() {
                     <CartesianGrid vertical={false} stroke="var(--line)" />
                     <XAxis dataKey="mes" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--ink-3)' }} />
                     <YAxis tickFormatter={fmtK} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--ink-3)' }} width={40} />
-                    <Bar dataKey="acumulado" radius={[3, 3, 0, 0]}>
+                    <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--surface-2)' }} />
+                    <Bar name="Acumulado" dataKey="acumulado" radius={[3, 3, 0, 0]}>
                       {chart.map((_, i) => <Cell key={i} fill={brand} />)}
                     </Bar>
                   </BarChart>

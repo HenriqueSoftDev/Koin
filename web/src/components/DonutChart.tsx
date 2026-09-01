@@ -1,4 +1,5 @@
-import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { ChartTooltip } from './ChartTooltip'
 
 export interface DonutSlice {
   nome: string
@@ -43,6 +44,7 @@ export function DonutChart({
               <Cell key={i} fill={resolveColor(d.cor)} />
             ))}
           </Pie>
+          <Tooltip content={<ChartTooltip />} />
         </PieChart>
       </ResponsiveContainer>
       {(centerValue || centerLabel) && (
