@@ -22,6 +22,39 @@ namespace Koin.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Koin.Api.Domain.Entities.Aporte", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("MetaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("Valor")
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MetaId");
+
+                    b.ToTable("aportes", (string)null);
+                });
+
             modelBuilder.Entity("Koin.Api.Domain.Entities.Cartao", b =>
                 {
                     b.Property<Guid>("Id")
@@ -112,6 +145,46 @@ namespace Koin.Api.Data.Migrations
                     b.ToTable("categorias", (string)null);
                 });
 
+            modelBuilder.Entity("Koin.Api.Domain.Entities.Conta", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Cor")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<decimal>("Saldo")
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("contas", (string)null);
+                });
+
             modelBuilder.Entity("Koin.Api.Domain.Entities.Lancamento", b =>
                 {
                     b.Property<Guid>("Id")
@@ -184,6 +257,62 @@ namespace Koin.Api.Data.Migrations
                     b.ToTable("lancamentos", (string)null);
                 });
 
+            modelBuilder.Entity("Koin.Api.Domain.Entities.Meta", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Cor")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("DataLimite")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Objetivo")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("ValorTotal")
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("metas", (string)null);
+                });
+
+            modelBuilder.Entity("Koin.Api.Domain.Entities.Aporte", b =>
+                {
+                    b.HasOne("Koin.Api.Domain.Entities.Meta", "Meta")
+                        .WithMany("Aportes")
+                        .HasForeignKey("MetaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Meta");
+                });
+
             modelBuilder.Entity("Koin.Api.Domain.Entities.Lancamento", b =>
                 {
                     b.HasOne("Koin.Api.Domain.Entities.Categoria", "Categoria")
@@ -192,6 +321,11 @@ namespace Koin.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Categoria");
+                });
+
+            modelBuilder.Entity("Koin.Api.Domain.Entities.Meta", b =>
+                {
+                    b.Navigation("Aportes");
                 });
 #pragma warning restore 612, 618
         }

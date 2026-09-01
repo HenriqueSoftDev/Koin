@@ -22,6 +22,7 @@ public class GlobalExceptionHandler : IExceptionHandler
         var (status, title) = exception switch
         {
             NotFoundException => (StatusCodes.Status404NotFound, exception.Message),
+            System.ComponentModel.DataAnnotations.ValidationException => (StatusCodes.Status400BadRequest, exception.Message),
             _ => (StatusCodes.Status500InternalServerError, "Ocorreu um erro inesperado."),
         };
 

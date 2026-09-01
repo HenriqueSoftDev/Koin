@@ -17,6 +17,9 @@ public class KoinDbContext : DbContext
     public DbSet<Categoria> Categorias => Set<Categoria>();
     public DbSet<Lancamento> Lancamentos => Set<Lancamento>();
     public DbSet<Cartao> Cartoes => Set<Cartao>();
+    public DbSet<Conta> Contas => Set<Conta>();
+    public DbSet<Meta> Metas => Set<Meta>();
+    public DbSet<Aporte> Aportes => Set<Aporte>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

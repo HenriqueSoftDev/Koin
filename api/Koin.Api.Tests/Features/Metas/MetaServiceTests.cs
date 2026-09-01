@@ -1,0 +1,56 @@
+using Koin.Api.Common.Exceptions;
+using Koin.Api.Data;
+using Koin.Api.Domain.Entities;
+using Koin.Api.Features.Metas;
+using Koin.Api.Tests.Support;
+
+namespace Koin.Api.Tests.Features.Metas;
+
+public class MetaServiceTests
+{
+    private const string UserA = "user-a";
+    private const string UserB = "user-b";
+
+    private static MetaService ServiceFor(KoinDbContext db, string userId) =>
+        new(db, new StubCurrentUser(userId));
+
+    private static CreateMetaRequest NovaMeta() =>
+        new("Reserva", "var(--c-green)", "wallet", 20000m, new DateOnly(2027, 12, 1));
+
+    [Fact]
+    public async Task AddAporteAsync_deve_somar_no_aportado()
+    {
+        using var db = TestDb.Create();
+        var service = ServiceFor(db, UserA);
+        var meta = await service.CreateAsync(NovaMeta());
+
+        await service.AddAporteAsync(meta.Id, new CreateAporteRequest(2000m, new DateOnly(2026, 8, 5)));
+        var atualizada = await service.AddAporteAsync(meta.Id, new CreateAporteRequest(1500m, new DateOnly(2026, 9, 5)));
+
+        Assert.Equal(3500m, atualizada.Aportado);
+        Assert.Equal(2, atualizada.Aportes.Count);
+    }
+
+    [Fact]
+    public async Task AddAporteAsync_em_meta_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var metaB = new Meta { UserId = UserB, Objetivo = "Secreta", Cor = "#1", Icon = "wallet", ValorTotal = 100, DataLimite = new DateOnly(2027, 1, 1) };
+        db.Metas.Add(metaB);
+        await db.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            ServiceFor(db, UserA).AddAporteAsync(metaB.Id, new CreateAporteRequest(100m, new DateOnly(2026, 8, 5))));
+    }
+
+    [Fact]
+    public async Task ListAsync_deve_retornar_apenas_metas_do_usuario()
+    {
+        using var db = TestDb.Create();
+        await ServiceFor(db, UserA).CreateAsync(NovaMeta());
+        db.Metas.Add(new Meta { UserId = UserB, Objetivo = "Outro", Cor = "#1", Icon = "wallet", ValorTotal = 100, DataLimite = new DateOnly(2027, 1, 1) });
+        await db.SaveChangesAsync();
+
+        Assert.Single(await ServiceFor(db, UserA).ListAsync());
+    }
+}

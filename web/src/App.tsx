@@ -26,27 +26,27 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
 
-      {/* Telas cheias (com voltar) */}
+      {/* Formulários e detalhes: tela cheia (com voltar, sem barra inferior) */}
       <Route path="/lancamentos/novo" element={<NovoLancamento />} />
       <Route path="/cartoes/novo" element={<NovoCartao />} />
       <Route path="/cartoes/:id" element={<CartaoDetalhe />} />
       <Route path="/patrimonio/transferencia" element={<Transferencia />} />
       <Route path="/patrimonio/conta" element={<NovaConta />} />
-      <Route path="/metas" element={<Metas />} />
       <Route path="/metas/nova" element={<NovaMeta />} />
       <Route path="/metas/:id" element={<MetaDetalhe />} />
-      <Route path="/categorias" element={<Categorias />} />
       <Route path="/categorias/nova" element={<NovaCategoria />} />
-      <Route path="/panorama" element={<Panorama />} />
-      <Route path="/config" element={<Configuracoes />} />
 
-      {/* Telas com navegação inferior */}
+      {/* Telas com navegação inferior (inclui as do menu "Mais") */}
       <Route element={<AppShell />}>
         <Route index element={<Dashboard />} />
         <Route path="/lancamentos" element={<Lancamentos />} />
         <Route path="/cartoes" element={<Cartoes />} />
         <Route path="/patrimonio" element={<Patrimonio />} />
         <Route path="/mais" element={<Mais />} />
+        <Route path="/metas" element={<Metas />} />
+        <Route path="/categorias" element={<Categorias />} />
+        <Route path="/panorama" element={<Panorama />} />
+        <Route path="/config" element={<Configuracoes />} />
       </Route>
     </Routes>
   )
