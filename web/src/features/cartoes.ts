@@ -65,6 +65,14 @@ export function createCartao(input: CreateCartaoInput): Promise<Cartao> {
   }).then((r) => parse<Cartao>(r))
 }
 
+export function updateCartao(id: string, input: CreateCartaoInput): Promise<Cartao> {
+  return apiFetch(`/cartoes/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  }).then((r) => parse<Cartao>(r))
+}
+
 export function deleteCartao(id: string): Promise<void> {
   return apiFetch(`/cartoes/${id}`, { method: 'DELETE' }).then((r) => {
     if (!r.ok && r.status !== 204) throw new Error(`Erro ${r.status}`)

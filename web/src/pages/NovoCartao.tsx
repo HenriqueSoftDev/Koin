@@ -1,13 +1,15 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
-import { createCartao } from '../features/cartoes'
+import { createCartao, getCartao, updateCartao } from '../features/cartoes'
 import { CORES as cores } from '../lib/cores'
 
 const dias = Array.from({ length: 28 }, (_, i) => i + 1)
 
 export function NovoCartao() {
   const navigate = useNavigate()
+  const { id } = useParams()
+  const editando = !!id
   const [nome, setNome] = useState('')
   const [cor, setCor] = useState(cores[0])
   const [limite, setLimite] = useState('')
@@ -15,6 +17,19 @@ export function NovoCartao() {
   const [vencimento, setVencimento] = useState('5')
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
+
+  useEffect(() => {
+    if (!id) return
+    getCartao(id)
+      .then((c) => {
+        setNome(c.nome)
+        setCor(c.cor)
+        setLimite(String(c.limite).replace('.', ','))
+        setFechamento(String(c.diaFechamento))
+        setVencimento(String(c.diaVencimento))
+      })
+      .catch(() => setErro('Não foi possível carregar o cartão.'))
+  }, [id])
 
   const limiteNum = Number(limite.replace(/\./g, '').replace(',', '.')) || 0
 
@@ -30,13 +45,15 @@ export function NovoCartao() {
     setErro('')
     setSalvando(true)
     try {
-      await createCartao({
+      const dados = {
         nome: nome.trim(),
         cor,
         limite: limiteNum,
         diaFechamento: Number(fechamento),
         diaVencimento: Number(vencimento),
-      })
+      }
+      if (id) await updateCartao(id, dados)
+      else await createCartao(dados)
       navigate('/cartoes')
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível salvar.')
@@ -51,7 +68,7 @@ export function NovoCartao() {
         <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
           <Icon name="chevron-left" size={20} />
         </button>
-        <span className="topbar__title">Novo cartão</span>
+        <span className="topbar__title">{editando ? 'Editar cartão' : 'Novo cartão'}</span>
       </div>
 
       <div style={{ padding: '4px 16px 8px', flex: 1 }}>
@@ -106,7 +123,7 @@ export function NovoCartao() {
 
       <div className="formbar">
         <button className="btn btn--primary" onClick={salvar} disabled={salvando}>
-          <Icon name="check" size={19} stroke={2.4} /> {salvando ? 'Salvando…' : 'Criar cartão'}
+          <Icon name="check" size={19} stroke={2.4} /> {salvando ? 'Salvando…' : editando ? 'Salvar alterações' : 'Criar cartão'}
         </button>
       </div>
     </div>

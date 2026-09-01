@@ -30,6 +30,18 @@ export function createConta(input: { nome: string; tipo: TipoConta; cor: string;
   }).then((r) => parse<Conta>(r))
 }
 
+export function getConta(id: string): Promise<Conta> {
+  return apiFetch(`/contas/${id}`).then((r) => parse<Conta>(r))
+}
+
+export function updateConta(id: string, input: { nome: string; tipo: TipoConta; cor: string; saldo: number }): Promise<Conta> {
+  return apiFetch(`/contas/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  }).then((r) => parse<Conta>(r))
+}
+
 export function transferir(input: { origemId: string; destinoId: string; valor: number }): Promise<void> {
   return apiFetch('/contas/transferencia', {
     method: 'POST',

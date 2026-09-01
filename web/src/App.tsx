@@ -32,9 +32,13 @@ export default function App() {
       <Route path="/cartoes/:id" element={<CartaoDetalhe />} />
       <Route path="/patrimonio/transferencia" element={<Transferencia />} />
       <Route path="/patrimonio/conta" element={<NovaConta />} />
+      <Route path="/patrimonio/conta/:id" element={<NovaConta />} />
+      <Route path="/cartoes/:id/editar" element={<NovoCartao />} />
       <Route path="/metas/nova" element={<NovaMeta />} />
+      <Route path="/metas/:id/editar" element={<NovaMeta />} />
       <Route path="/metas/:id" element={<MetaDetalhe />} />
       <Route path="/categorias/nova" element={<NovaCategoria />} />
+      <Route path="/categorias/:id/editar" element={<NovaCategoria />} />
 
       {/* Telas com navegação inferior (inclui as do menu "Mais") */}
       <Route element={<AppShell />}>

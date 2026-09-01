@@ -57,7 +57,12 @@ export function MetaDetalhe() {
         <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
           <Icon name="chevron-left" size={20} />
         </button>
-        <span className="topbar__title">{meta?.objetivo ?? 'Meta'}</span>
+        <span className="topbar__title" style={{ flex: 1 }}>{meta?.objetivo ?? 'Meta'}</span>
+        {meta && (
+          <button className="topbar__back" onClick={() => navigate(`/metas/${meta.id}/editar`)} aria-label="Editar meta">
+            <Icon name="pencil" size={18} />
+          </button>
+        )}
       </div>
 
       {status === 'erro' && <div className="empty"><div className="empty__ring" /><h3>Não foi possível carregar</h3></div>}

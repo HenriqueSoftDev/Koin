@@ -67,14 +67,20 @@ export function Patrimonio() {
           <div className="card card--pad">
             <div className="rows">
               {contas.map((c) => (
-                <div className="row" key={c.id}>
+                <button
+                  className="row"
+                  key={c.id}
+                  onClick={() => navigate(`/patrimonio/conta/${c.id}`)}
+                  style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px solid var(--line)', cursor: 'pointer', textAlign: 'left' }}
+                >
                   <CategoryIcon icon={c.tipo === 'Corretora' ? 'chart' : 'wallet'} cor={c.cor} small />
                   <div className="row__body">
                     <div className="row__title">{c.nome}</div>
                     <div className="row__meta">{c.tipo === 'Corretora' ? 'Corretora' : 'Conta corrente'}</div>
                   </div>
                   <div className="row__value tnum">{formatBRL(c.saldo)}</div>
-                </div>
+                  <Icon name="chevron-right" size={16} />
+                </button>
               ))}
             </div>
           </div>

@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Icon, type IconName } from '../components/Icon'
-import { createCategoria, type TipoCategoria } from '../features/categorias'
+import { createCategoria, getCategoria, updateCategoria, type TipoCategoria } from '../features/categorias'
 import { CORES as cores } from '../lib/cores'
 
 const icones: IconName[] = [
@@ -11,6 +11,8 @@ const icones: IconName[] = [
 
 export function NovaCategoria() {
   const navigate = useNavigate()
+  const { id } = useParams()
+  const editando = !!id
   const [tipo, setTipo] = useState<TipoCategoria>('Despesa')
   const [nome, setNome] = useState('')
   const [cor, setCor] = useState(cores[3])
@@ -18,6 +20,19 @@ export function NovaCategoria() {
   const [descricao, setDescricao] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
+
+  useEffect(() => {
+    if (!id) return
+    getCategoria(id)
+      .then((c) => {
+        setTipo(c.tipo)
+        setNome(c.nome)
+        setCor(c.cor)
+        setIcon(c.icon as IconName)
+        setDescricao(c.descricao ?? '')
+      })
+      .catch(() => setErro('Não foi possível carregar a categoria.'))
+  }, [id])
 
   async function salvar() {
     if (!nome.trim()) {
@@ -27,7 +42,9 @@ export function NovaCategoria() {
     setErro('')
     setSalvando(true)
     try {
-      await createCategoria({ nome: nome.trim(), cor, icon, descricao: descricao.trim() || undefined, tipo })
+      const dados = { nome: nome.trim(), cor, icon, descricao: descricao.trim() || undefined }
+      if (id) await updateCategoria(id, dados)
+      else await createCategoria({ ...dados, tipo })
       navigate('/categorias')
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível salvar.')
@@ -42,23 +59,25 @@ export function NovaCategoria() {
         <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
           <Icon name="chevron-left" size={20} />
         </button>
-        <span className="topbar__title">Nova categoria</span>
+        <span className="topbar__title">{editando ? 'Editar categoria' : 'Nova categoria'}</span>
       </div>
 
       <div style={{ padding: '4px 16px 8px', flex: 1 }}>
         {erro && <div className="login__err" style={{ marginBottom: 14 }}>{erro}</div>}
 
-        <div className="field">
-          <span className="field__label">Tipo</span>
-          <div className="segmented">
-            <button className={`segmented__btn${tipo === 'Despesa' ? ' is-active is-neg' : ''}`} onClick={() => setTipo('Despesa')}>
-              Despesa
-            </button>
-            <button className={`segmented__btn${tipo === 'Receita' ? ' is-active is-pos' : ''}`} onClick={() => setTipo('Receita')}>
-              Receita
-            </button>
+        {!editando && (
+          <div className="field">
+            <span className="field__label">Tipo</span>
+            <div className="segmented">
+              <button className={`segmented__btn${tipo === 'Despesa' ? ' is-active is-neg' : ''}`} onClick={() => setTipo('Despesa')}>
+                Despesa
+              </button>
+              <button className={`segmented__btn${tipo === 'Receita' ? ' is-active is-pos' : ''}`} onClick={() => setTipo('Receita')}>
+                Receita
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         <label className="field">
           <span className="field__label">Nome</span>
@@ -121,7 +140,7 @@ export function NovaCategoria() {
 
       <div className="formbar">
         <button className="btn btn--primary" onClick={salvar} disabled={salvando}>
-          <Icon name="check" size={19} stroke={2.4} /> {salvando ? 'Salvando…' : 'Salvar categoria'}
+          <Icon name="check" size={19} stroke={2.4} /> {salvando ? 'Salvando…' : editando ? 'Salvar alterações' : 'Salvar categoria'}
         </button>
       </div>
     </div>

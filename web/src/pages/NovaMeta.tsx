@@ -1,13 +1,15 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Icon, type IconName } from '../components/Icon'
-import { createMeta } from '../features/metas'
+import { createMeta, getMeta, updateMeta } from '../features/metas'
 import { CORES as cores } from '../lib/cores'
 
 const icones: IconName[] = ['wallet', 'target', 'ticket', 'home', 'car', 'heart', 'book', 'sparkles']
 
 export function NovaMeta() {
   const navigate = useNavigate()
+  const { id } = useParams()
+  const editando = !!id
   const [objetivo, setObjetivo] = useState('')
   const [valor, setValor] = useState('')
   const [dataLimite, setDataLimite] = useState('2027-12')
@@ -15,6 +17,19 @@ export function NovaMeta() {
   const [icon, setIcon] = useState<IconName>('wallet')
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
+
+  useEffect(() => {
+    if (!id) return
+    getMeta(id)
+      .then((m) => {
+        setObjetivo(m.objetivo)
+        setValor(String(m.valorTotal).replace('.', ','))
+        setDataLimite(m.dataLimite.slice(0, 7)) // yyyy-mm
+        setCor(m.cor)
+        setIcon(m.icon as IconName)
+      })
+      .catch(() => setErro('Não foi possível carregar a meta.'))
+  }, [id])
 
   const valorNum = Number(valor.replace(/\./g, '').replace(',', '.')) || 0
 
@@ -30,14 +45,16 @@ export function NovaMeta() {
     setErro('')
     setSalvando(true)
     try {
-      await createMeta({
+      const dados = {
         objetivo: objetivo.trim(),
         cor,
         icon,
         valorTotal: valorNum,
         dataLimite: `${dataLimite}-01`, // input month -> yyyy-mm-01
-      })
-      navigate('/metas')
+      }
+      if (id) await updateMeta(id, dados)
+      else await createMeta(dados)
+      navigate(id ? `/metas/${id}` : '/metas')
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível salvar.')
     } finally {
@@ -51,7 +68,7 @@ export function NovaMeta() {
         <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
           <Icon name="chevron-left" size={20} />
         </button>
-        <span className="topbar__title">Nova meta</span>
+        <span className="topbar__title">{editando ? 'Editar meta' : 'Nova meta'}</span>
       </div>
 
       <div style={{ padding: '4px 16px 8px', flex: 1 }}>
@@ -108,7 +125,7 @@ export function NovaMeta() {
 
       <div className="formbar">
         <button className="btn btn--primary" onClick={salvar} disabled={salvando}>
-          <Icon name="check" size={19} stroke={2.4} /> {salvando ? 'Salvando…' : 'Criar meta'}
+          <Icon name="check" size={19} stroke={2.4} /> {salvando ? 'Salvando…' : editando ? 'Salvar alterações' : 'Criar meta'}
         </button>
       </div>
     </div>

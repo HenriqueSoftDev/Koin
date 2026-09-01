@@ -108,6 +108,9 @@ export function Categorias() {
                       <div className="row__title">{c.nome}</div>
                       {c.descricao && <div className="row__meta">{c.descricao}</div>}
                     </div>
+                    <button className="row-del" onClick={() => navigate(`/categorias/${c.id}/editar`)} aria-label={`Editar ${c.nome}`}>
+                      <Icon name="pencil" size={17} />
+                    </button>
                     <button className="row-del" onClick={() => excluir(c)} aria-label={`Excluir ${c.nome}`}>
                       <Icon name="trash" size={18} />
                     </button>

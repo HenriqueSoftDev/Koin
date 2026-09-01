@@ -39,6 +39,18 @@ export function createCategoria(input: CreateCategoriaInput): Promise<Categoria>
   }).then((r) => parse<Categoria>(r))
 }
 
+export function getCategoria(id: string): Promise<Categoria> {
+  return apiFetch(`/categorias/${id}`).then((r) => parse<Categoria>(r))
+}
+
+export function updateCategoria(id: string, input: Omit<CreateCategoriaInput, 'tipo'>): Promise<Categoria> {
+  return apiFetch(`/categorias/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  }).then((r) => parse<Categoria>(r))
+}
+
 export function seedCategoriasPadrao(): Promise<Categoria[]> {
   return apiFetch('/categorias/padrao', { method: 'POST' }).then((r) => parse<Categoria[]>(r))
 }

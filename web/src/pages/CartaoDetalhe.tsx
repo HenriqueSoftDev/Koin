@@ -44,7 +44,12 @@ export function CartaoDetalhe() {
         <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
           <Icon name="chevron-left" size={20} />
         </button>
-        <span className="topbar__title">{cartao?.nome ?? 'Cartão'}</span>
+        <span className="topbar__title" style={{ flex: 1 }}>{cartao?.nome ?? 'Cartão'}</span>
+        {cartao && (
+          <button className="topbar__back" onClick={() => navigate(`/cartoes/${cartao.id}/editar`)} aria-label="Editar cartão">
+            <Icon name="pencil" size={18} />
+          </button>
+        )}
       </div>
 
       {status === 'erro' && <div className="empty"><div className="empty__ring" /><h3>Não foi possível carregar</h3></div>}

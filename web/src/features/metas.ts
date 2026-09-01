@@ -41,6 +41,14 @@ export function createMeta(input: { objetivo: string; cor: string; icon: string;
   }).then((r) => parse<Meta>(r))
 }
 
+export function updateMeta(id: string, input: { objetivo: string; cor: string; icon: string; valorTotal: number; dataLimite: string }): Promise<Meta> {
+  return apiFetch(`/metas/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  }).then((r) => parse<Meta>(r))
+}
+
 export function addAporte(metaId: string, input: { valor: number; data: string }): Promise<Meta> {
   return apiFetch(`/metas/${metaId}/aportes`, {
     method: 'POST',

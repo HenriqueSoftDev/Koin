@@ -1,17 +1,31 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
-import { createConta, type TipoConta } from '../features/contas'
+import { createConta, getConta, updateConta, type TipoConta } from '../features/contas'
 import { CORES as cores } from '../lib/cores'
 
 export function NovaConta() {
   const navigate = useNavigate()
+  const { id } = useParams()
+  const editando = !!id
   const [nome, setNome] = useState('')
   const [tipo, setTipo] = useState<TipoConta>('Corrente')
   const [cor, setCor] = useState(cores[0])
   const [saldo, setSaldo] = useState('')
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
+
+  useEffect(() => {
+    if (!id) return
+    getConta(id)
+      .then((c) => {
+        setNome(c.nome)
+        setTipo(c.tipo)
+        setCor(c.cor)
+        setSaldo(String(c.saldo).replace('.', ','))
+      })
+      .catch(() => setErro('Não foi possível carregar a conta.'))
+  }, [id])
 
   const saldoNum = Number(saldo.replace(/\./g, '').replace(',', '.')) || 0
 
@@ -23,7 +37,8 @@ export function NovaConta() {
     setErro('')
     setSalvando(true)
     try {
-      await createConta({ nome: nome.trim(), tipo, cor, saldoInicial: saldoNum })
+      if (id) await updateConta(id, { nome: nome.trim(), tipo, cor, saldo: saldoNum })
+      else await createConta({ nome: nome.trim(), tipo, cor, saldoInicial: saldoNum })
       navigate('/patrimonio')
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível salvar.')
@@ -38,7 +53,7 @@ export function NovaConta() {
         <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
           <Icon name="chevron-left" size={20} />
         </button>
-        <span className="topbar__title">Nova conta</span>
+        <span className="topbar__title">{editando ? 'Editar conta' : 'Nova conta'}</span>
       </div>
 
       <div style={{ padding: '4px 16px 8px', flex: 1 }}>
@@ -76,7 +91,7 @@ export function NovaConta() {
         </div>
 
         <label className="field">
-          <span className="field__label">Saldo inicial</span>
+          <span className="field__label">{editando ? 'Saldo' : 'Saldo inicial'}</span>
           <div className="prefix">
             <span>R$</span>
             <input inputMode="decimal" placeholder="0,00" value={saldo} onChange={(e) => setSaldo(e.target.value)} />
@@ -86,7 +101,7 @@ export function NovaConta() {
 
       <div className="formbar">
         <button className="btn btn--primary" onClick={salvar} disabled={salvando}>
-          <Icon name="check" size={19} stroke={2.4} /> {salvando ? 'Salvando…' : 'Criar conta'}
+          <Icon name="check" size={19} stroke={2.4} /> {salvando ? 'Salvando…' : editando ? 'Salvar alterações' : 'Criar conta'}
         </button>
       </div>
     </div>
