@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { DonutChart } from '../components/DonutChart'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { Icon } from '../components/Icon'
@@ -9,6 +10,7 @@ import { formaLabel, setPago } from '../features/lancamentos'
 const hoje = new Date()
 
 export function Dashboard() {
+  const navigate = useNavigate()
   const [ano, setAno] = useState(hoje.getFullYear())
   const [mes, setMes] = useState(hoje.getMonth() + 1) // 1-12
   const [data, setData] = useState<DashboardData | null>(null)
@@ -112,7 +114,7 @@ export function Dashboard() {
                   <div className="card card--pad">
                     <DonutChart data={data.porCategoria} centerLabel="Total" centerValue={formatBRL(totalGastosCat)} />
                     <div className="legend">
-                      {data.porCategoria.slice(0, 6).map((c) => (
+                      {data.porCategoria.map((c) => (
                         <div className="legend__item" key={c.nome}>
                           <span className="dot" style={{ background: c.cor }} />
                           <span className="legend__name">{c.nome}</span>
@@ -131,7 +133,12 @@ export function Dashboard() {
                   <div className="card card--pad">
                     <div className="rows">
                       {data.fixos.map((f) => (
-                        <div className="row" key={f.id}>
+                        <div
+                          className="row"
+                          key={f.id}
+                          onClick={() => navigate(`/lancamentos/${f.id}/editar`)}
+                          style={{ cursor: 'pointer' }}
+                        >
                           {f.categoria && <CategoryIcon icon={f.categoria.icon} cor={f.categoria.cor} small />}
                           <div className="row__body">
                             <div className="row__title">{f.descricao}</div>
@@ -142,7 +149,7 @@ export function Dashboard() {
                             <button
                               className={`pill ${f.pago ? 'pill--pos' : 'pill--warn'}`}
                               style={{ marginTop: 4, border: 'none', cursor: 'pointer' }}
-                              onClick={() => alternarPago(f.id, f.pago)}
+                              onClick={(e) => { e.stopPropagation(); alternarPago(f.id, f.pago) }}
                             >
                               {f.pago && <Icon name="check" size={12} stroke={2.6} />}
                               {f.pago ? 'Pago' : 'Pendente'}

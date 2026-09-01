@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { Icon } from '../components/Icon'
 import { formatBRL, formatDayMonth, MESES } from '../lib/format'
@@ -30,6 +31,7 @@ const hoje = new Date()
 
 export function Lancamentos() {
   const confirm = useConfirm()
+  const navigate = useNavigate()
   const [ano, setAno] = useState(hoje.getFullYear())
   const [mes, setMes] = useState(hoje.getMonth() + 1)
   const [filtro, setFiltro] = useState<Filtro>('todos')
@@ -142,7 +144,12 @@ export function Lancamentos() {
                     {lista.map((l) => {
                       const entrada = l.tipo === 'Entrada'
                       return (
-                        <div className="row" key={l.id}>
+                        <div
+                          className="row"
+                          key={l.id}
+                          onClick={() => navigate(`/lancamentos/${l.id}/editar`)}
+                          style={{ cursor: 'pointer' }}
+                        >
                           {l.categoria ? (
                             <CategoryIcon icon={l.categoria.icon} cor={l.categoria.cor} small />
                           ) : (
@@ -168,7 +175,7 @@ export function Lancamentos() {
                           <div className={`row__value tnum ${entrada ? 'money-pos' : ''}`}>
                             {entrada ? '+' : '−'} {formatBRL(l.valor)}
                           </div>
-                          <button className="row-del" onClick={() => excluir(l)} aria-label={`Excluir ${l.descricao}`}>
+                          <button className="row-del" onClick={(e) => { e.stopPropagation(); excluir(l) }} aria-label={`Excluir ${l.descricao}`}>
                             <Icon name="trash" size={17} />
                           </button>
                         </div>

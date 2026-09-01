@@ -25,28 +25,8 @@ export function DonutChart({
 }) {
   return (
     <div style={{ position: 'relative', width: '100%', height: 190 }}>
-      <ResponsiveContainer>
-        <PieChart>
-          <Pie
-            data={data}
-            dataKey="total"
-            nameKey="nome"
-            cx="50%"
-            cy="50%"
-            innerRadius={62}
-            outerRadius={88}
-            paddingAngle={1.5}
-            stroke="none"
-            startAngle={90}
-            endAngle={-270}
-          >
-            {data.map((d, i) => (
-              <Cell key={i} fill={resolveColor(d.cor)} />
-            ))}
-          </Pie>
-          <Tooltip content={<ChartTooltip />} />
-        </PieChart>
-      </ResponsiveContainer>
+      {/* Texto central fica ATRÁS do gráfico (z-index 1); o tooltip do gráfico
+          (z-index 2) sobrepõe o texto ao passar o mouse/tocar. */}
       {(centerValue || centerLabel) && (
         <div
           style={{
@@ -57,6 +37,7 @@ export function DonutChart({
             alignItems: 'center',
             justifyContent: 'center',
             pointerEvents: 'none',
+            zIndex: 1,
           }}
         >
           {centerLabel && (
@@ -67,6 +48,30 @@ export function DonutChart({
           )}
         </div>
       )}
+      <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%' }}>
+        <ResponsiveContainer>
+          <PieChart>
+            <Pie
+              data={data}
+              dataKey="total"
+              nameKey="nome"
+              cx="50%"
+              cy="50%"
+              innerRadius={62}
+              outerRadius={88}
+              paddingAngle={1.5}
+              stroke="none"
+              startAngle={90}
+              endAngle={-270}
+            >
+              {data.map((d, i) => (
+                <Cell key={i} fill={resolveColor(d.cor)} />
+              ))}
+            </Pie>
+            <Tooltip content={<ChartTooltip />} wrapperStyle={{ zIndex: 10, outline: 'none' }} />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   )
 }

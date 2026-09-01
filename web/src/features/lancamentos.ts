@@ -60,6 +60,27 @@ export function createLancamento(input: CreateLancamentoInput): Promise<Lancamen
   }).then((r) => parse<Lancamento>(r))
 }
 
+export interface UpdateLancamentoInput {
+  data: string
+  descricao: string
+  valor: number
+  classe?: ClasseSaida | null
+  formaPagamento?: FormaPagamento | null
+  categoriaId?: string | null
+}
+
+export function getLancamento(id: string): Promise<Lancamento> {
+  return apiFetch(`/lancamentos/${id}`).then((r) => parse<Lancamento>(r))
+}
+
+export function updateLancamento(id: string, input: UpdateLancamentoInput): Promise<Lancamento> {
+  return apiFetch(`/lancamentos/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  }).then((r) => parse<Lancamento>(r))
+}
+
 export function setPago(id: string, pago: boolean): Promise<Lancamento> {
   return apiFetch(`/lancamentos/${id}/pago`, {
     method: 'PATCH',

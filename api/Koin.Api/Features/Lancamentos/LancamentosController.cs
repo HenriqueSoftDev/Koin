@@ -23,6 +23,12 @@ public class LancamentosController : ControllerBase
         CancellationToken ct)
         => Ok(await _service.ListByMonthAsync(ano, mes, ct));
 
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(LancamentoResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<LancamentoResponse>> Get(Guid id, CancellationToken ct)
+        => Ok(await _service.GetByIdAsync(id, ct));
+
     [HttpPost]
     [ProducesResponseType(typeof(LancamentoResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

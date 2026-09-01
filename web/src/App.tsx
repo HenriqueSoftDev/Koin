@@ -4,6 +4,7 @@ import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
 import { Lancamentos } from './pages/Lancamentos'
 import { NovoLancamento } from './pages/NovoLancamento'
+import { EditarLancamento } from './pages/EditarLancamento'
 import { Cartoes } from './pages/Cartoes'
 import { CartaoDetalhe } from './pages/CartaoDetalhe'
 import { NovoCartao } from './pages/NovoCartao'
@@ -28,6 +29,7 @@ export default function App() {
 
       {/* Formulários e detalhes: tela cheia (com voltar, sem barra inferior) */}
       <Route path="/lancamentos/novo" element={<NovoLancamento />} />
+      <Route path="/lancamentos/:id/editar" element={<EditarLancamento />} />
       <Route path="/cartoes/novo" element={<NovoCartao />} />
       <Route path="/cartoes/:id" element={<CartaoDetalhe />} />
       <Route path="/patrimonio/transferencia" element={<Transferencia />} />

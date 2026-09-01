@@ -36,6 +36,19 @@ public class LancamentoService : ILancamentoService
             .ToListAsync(ct);
     }
 
+    public async Task<LancamentoResponse> GetByIdAsync(Guid id, CancellationToken ct = default)
+    {
+        return await _db.Lancamentos
+            .AsNoTracking()
+            .Where(l => l.Id == id && l.UserId == _currentUser.Id)
+            .Select(l => new LancamentoResponse(
+                l.Id, l.Data, l.Descricao, l.Valor, l.Tipo, l.Classe, l.FormaPagamento, l.Pago, l.Recorrente,
+                l.Categoria == null ? null : new CategoriaResumo(l.Categoria.Id, l.Categoria.Nome, l.Categoria.Cor, l.Categoria.Icon),
+                l.ParcelaAtual, l.ParcelaTotal))
+            .FirstOrDefaultAsync(ct)
+            ?? throw new NotFoundException("Lançamento", id);
+    }
+
     /// <summary>Quantas ocorrências futuras uma recorrência materializa (o mês atual + 11).</summary>
     private const int HorizonteRecorrencia = 12;
 
