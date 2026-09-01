@@ -2,12 +2,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { createCartao } from '../features/cartoes'
+import { CORES as cores } from '../lib/cores'
 
 const dias = Array.from({ length: 28 }, (_, i) => i + 1)
-const cores = [
-  'var(--c-purple)', 'var(--c-blue)', 'var(--c-indigo)', 'var(--c-teal)', 'var(--c-green)',
-  'var(--c-amber)', 'var(--c-red)', 'var(--c-cyan)', 'var(--c-pink)', 'var(--c-slate)',
-]
 
 export function NovoCartao() {
   const navigate = useNavigate()

@@ -2,11 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon, type IconName } from '../components/Icon'
 import { createCategoria, type TipoCategoria } from '../features/categorias'
-
-const cores = [
-  'var(--c-red)', 'var(--c-purple)', 'var(--c-indigo)', 'var(--c-blue)', 'var(--c-cyan)',
-  'var(--c-teal)', 'var(--c-green)', 'var(--c-amber)', 'var(--c-pink)', 'var(--c-slate)',
-]
+import { CORES as cores } from '../lib/cores'
 
 const icones: IconName[] = [
   'cart', 'utensils', 'home', 'car', 'ticket', 'heart',

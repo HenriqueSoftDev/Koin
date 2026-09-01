@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { Icon } from '../components/Icon'
 import { formatBRL, formatDayMonth, MESES } from '../lib/format'
+import { useConfirm } from '../components/Confirm'
 import { deleteLancamento, formaLabel, listLancamentos, type Lancamento } from '../features/lancamentos'
 
 type Filtro = 'todos' | 'entrada' | 'saida' | 'fixo' | 'variavel' | 'cartao'
@@ -28,6 +29,7 @@ function matches(l: Lancamento, f: Filtro): boolean {
 const hoje = new Date()
 
 export function Lancamentos() {
+  const confirm = useConfirm()
   const [ano, setAno] = useState(hoje.getFullYear())
   const [mes, setMes] = useState(hoje.getMonth() + 1)
   const [filtro, setFiltro] = useState<Filtro>('todos')
@@ -54,10 +56,17 @@ export function Lancamentos() {
     setMes(d.getMonth() + 1)
   }
 
-  async function excluir(id: string) {
-    setItens((prev) => prev.filter((l) => l.id !== id))
+  async function excluir(l: Lancamento) {
+    const ok = await confirm({
+      title: 'Excluir lançamento?',
+      message: `"${l.descricao}" será removido. Esta ação não pode ser desfeita.`,
+      confirmLabel: 'Excluir',
+      danger: true,
+    })
+    if (!ok) return
+    setItens((prev) => prev.filter((x) => x.id !== l.id))
     try {
-      await deleteLancamento(id)
+      await deleteLancamento(l.id)
     } catch {
       carregar()
     }
@@ -159,12 +168,8 @@ export function Lancamentos() {
                           <div className={`row__value tnum ${entrada ? 'money-pos' : ''}`}>
                             {entrada ? '+' : '−'} {formatBRL(l.valor)}
                           </div>
-                          <button
-                            onClick={() => excluir(l.id)}
-                            aria-label={`Excluir ${l.descricao}`}
-                            style={{ border: 'none', background: 'transparent', color: 'var(--ink-3)', cursor: 'pointer', padding: '4px 0 4px 8px' }}
-                          >
-                            <Icon name="logout" size={16} />
+                          <button className="row-del" onClick={() => excluir(l)} aria-label={`Excluir ${l.descricao}`}>
+                            <Icon name="trash" size={17} />
                           </button>
                         </div>
                       )

@@ -87,7 +87,7 @@ export function Panorama() {
                 <ResponsiveContainer>
                   <BarChart data={chart} margin={{ top: 6, right: 4, left: -18, bottom: 0 }} barGap={2}>
                     <CartesianGrid vertical={false} stroke="var(--line)" />
-                    <XAxis dataKey="mes" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--ink-3)' }} />
+                    <XAxis dataKey="mes" interval={0} tickLine={false} axisLine={false} tick={{ fontSize: 9.5, fill: 'var(--ink-3)' }} />
                     <YAxis tickFormatter={fmtK} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--ink-3)' }} width={40} />
                     <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--surface-2)' }} />
                     <Bar name="Entradas" dataKey="entradas" fill={pos} radius={[3, 3, 0, 0]} />
@@ -109,7 +109,7 @@ export function Panorama() {
                 <ResponsiveContainer>
                   <BarChart data={chart} margin={{ top: 6, right: 4, left: -18, bottom: 0 }}>
                     <CartesianGrid vertical={false} stroke="var(--line)" />
-                    <XAxis dataKey="mes" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--ink-3)' }} />
+                    <XAxis dataKey="mes" interval={0} tickLine={false} axisLine={false} tick={{ fontSize: 9.5, fill: 'var(--ink-3)' }} />
                     <YAxis tickFormatter={fmtK} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--ink-3)' }} width={40} />
                     <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--surface-2)' }} />
                     <Bar name="Acumulado" dataKey="acumulado" radius={[3, 3, 0, 0]}>

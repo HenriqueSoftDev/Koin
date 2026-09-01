@@ -2,11 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { createConta, type TipoConta } from '../features/contas'
-
-const cores = [
-  'var(--c-purple)', 'var(--c-blue)', 'var(--c-teal)', 'var(--c-green)', 'var(--c-amber)',
-  'var(--c-indigo)', 'var(--c-red)', 'var(--c-cyan)', 'var(--c-pink)', 'var(--c-slate)',
-]
+import { CORES as cores } from '../lib/cores'
 
 export function NovaConta() {
   const navigate = useNavigate()

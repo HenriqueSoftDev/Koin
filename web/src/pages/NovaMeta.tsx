@@ -2,11 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon, type IconName } from '../components/Icon'
 import { createMeta } from '../features/metas'
+import { CORES as cores } from '../lib/cores'
 
-const cores = [
-  'var(--c-green)', 'var(--c-cyan)', 'var(--c-blue)', 'var(--c-purple)', 'var(--c-amber)',
-  'var(--c-teal)', 'var(--c-red)', 'var(--c-indigo)', 'var(--c-pink)', 'var(--c-slate)',
-]
 const icones: IconName[] = ['wallet', 'target', 'ticket', 'home', 'car', 'heart', 'book', 'sparkles']
 
 export function NovaMeta() {

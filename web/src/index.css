@@ -40,6 +40,16 @@
   --c-amber: #e6a12a;
   --c-pink: #f08aa4;
   --c-slate: #64748b;
+  --c-orange: #f2792b;
+  --c-lime: #86b817;
+  --c-violet: #a24bd6;
+  --c-rose: #e5476d;
+  --c-brown: #a5744b;
+  --c-magenta: #c94bad;
+  --c-emerald: #1f9d6b;
+  --c-gold: #c9a516;
+  --c-mint: #2ec5a3;
+  --c-navy: #3a53a0;
 
   /* forma */
   --r: 16px;
@@ -66,6 +76,27 @@ body,
   margin: 0;
   padding: 0;
   min-height: 100dvh;
+}
+
+/* Nunca rolar horizontalmente (evita o deslocamento lateral no mobile). */
+html,
+body {
+  overflow-x: hidden;
+}
+
+/* Gráficos (recharts): sem contorno de foco preto ao tocar/clicar. */
+.recharts-wrapper,
+.recharts-surface,
+.recharts-wrapper svg,
+.recharts-sector,
+.recharts-rectangle {
+  outline: none;
+}
+.recharts-wrapper :focus,
+.recharts-wrapper :focus-visible,
+.recharts-surface:focus,
+.recharts-surface:focus-visible {
+  outline: none !important;
 }
 
 body {

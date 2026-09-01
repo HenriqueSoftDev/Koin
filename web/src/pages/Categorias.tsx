@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { CategoryIcon } from '../components/CategoryIcon'
+import { useConfirm } from '../components/Confirm'
 import { deleteCategoria, listCategorias, seedCategoriasPadrao, type Categoria } from '../features/categorias'
 
 export function Categorias() {
   const navigate = useNavigate()
+  const confirm = useConfirm()
   const [tab, setTab] = useState<'Despesa' | 'Receita'>('Despesa')
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [status, setStatus] = useState<'carregando' | 'ok' | 'erro'>('carregando')
@@ -24,10 +26,17 @@ export function Categorias() {
     carregar()
   }, [carregar])
 
-  async function excluir(id: string) {
-    setCategorias((prev) => prev.filter((c) => c.id !== id))
+  async function excluir(c: Categoria) {
+    const ok = await confirm({
+      title: 'Excluir categoria?',
+      message: `"${c.nome}" será removida. Os lançamentos existentes ficam sem categoria.`,
+      confirmLabel: 'Excluir',
+      danger: true,
+    })
+    if (!ok) return
+    setCategorias((prev) => prev.filter((x) => x.id !== c.id))
     try {
-      await deleteCategoria(id)
+      await deleteCategoria(c.id)
     } catch {
       carregar() // desfaz o otimismo se falhar
     }
@@ -99,12 +108,8 @@ export function Categorias() {
                       <div className="row__title">{c.nome}</div>
                       {c.descricao && <div className="row__meta">{c.descricao}</div>}
                     </div>
-                    <button
-                      onClick={() => excluir(c.id)}
-                      aria-label={`Excluir ${c.nome}`}
-                      style={{ border: 'none', background: 'transparent', color: 'var(--ink-3)', cursor: 'pointer', padding: 6 }}
-                    >
-                      <Icon name="logout" size={18} />
+                    <button className="row-del" onClick={() => excluir(c)} aria-label={`Excluir ${c.nome}`}>
+                      <Icon name="trash" size={18} />
                     </button>
                   </div>
                 ))}

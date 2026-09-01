@@ -93,6 +93,13 @@
   font-size: 12.5px;
   margin: 2px 0 0;
 }
+.page__eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
 
 /* seletor de mês */
 .month {
@@ -152,7 +159,8 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  padding: 12px 12px 13px;
+  padding: 12px 11px 13px;
+  min-width: 0; /* permite encolher no grid (evita overflow lateral) */
 }
 .stat__label {
   font-size: 11px;
@@ -161,12 +169,18 @@
   display: flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .stat__value {
-  font-size: 16.5px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .dot {
   width: 7px;
@@ -676,4 +690,73 @@
   padding: 10px 13px;
   font-size: 13px;
   margin-bottom: 12px;
+}
+
+/* ---------- botão de perigo (excluir) ---------- */
+.btn--danger {
+  background: var(--neg);
+  color: #fff;
+}
+
+/* botão de excluir em linhas (ícone) */
+.row-del {
+  border: none;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+}
+.row-del:hover {
+  color: var(--neg);
+  background: var(--neg-soft);
+}
+
+/* ---------- modal de confirmação ---------- */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 29, 31, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 80;
+  animation: fade 0.12s ease;
+}
+.confirm-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: 0 12px 40px -8px rgba(20, 29, 31, 0.35);
+  padding: 22px 20px 18px;
+  width: 100%;
+  max-width: 340px;
+}
+.confirm-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
+}
+.confirm-msg {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  margin: 0 0 18px;
+  line-height: 1.5;
+}
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm-overlay { animation: none; }
 }

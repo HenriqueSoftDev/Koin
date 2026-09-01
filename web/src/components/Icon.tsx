@@ -5,6 +5,7 @@ type IconName =
   | 'sparkles' | 'book' | 'target' | 'tag' | 'chart'
   | 'plus' | 'check' | 'chevron-left' | 'chevron-right' | 'chevron-down'
   | 'arrow-down-left' | 'arrow-up-right' | 'filter' | 'logout' | 'search'
+  | 'trash' | 'pencil' | 'x' | 'moon' | 'sun'
 
 const paths: Record<IconName, string> = {
   home: 'M3 10.5 12 3l9 7.5M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5',
@@ -33,6 +34,11 @@ const paths: Record<IconName, string> = {
   filter: 'M3 5h18l-7 8v6l-4-2v-4L3 5Z',
   logout: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 12h10M17 9l3 3-3 3',
   search: 'M11 11m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M20 20l-3.5-3.5',
+  trash: 'M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M10 11v6M14 11v6',
+  pencil: 'M4 20h4L18.5 9.5a2 2 0 0 0-2.83-2.83L5 17.5V20ZM14 7l3 3',
+  x: 'M6 6l12 12M18 6 6 18',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z',
+  sun: 'M12 4V2M12 22v-2M6 6 4.5 4.5M19.5 19.5 18 18M4 12H2M22 12h-2M6 18l-1.5 1.5M19.5 4.5 18 6M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
 }
 
 export function Icon({

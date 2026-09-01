@@ -50,14 +50,11 @@ export function Dashboard() {
 
   return (
     <>
-      <div className="page__head">
-        <div>
-          <h1 className="page__title">Início</h1>
-          <p className="page__sub">Resumo do mês</p>
-        </div>
+      <div className="page__head" style={{ paddingBottom: 0 }}>
+        <span className="page__eyebrow">Resumo do mês</span>
       </div>
 
-      <div className="month">
+      <div className="month" style={{ paddingTop: 8 }}>
         <button className="month__btn" onClick={() => mudarMes(-1)} aria-label="Mês anterior">
           <Icon name="chevron-left" size={18} />
         </button>
