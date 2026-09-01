@@ -107,7 +107,7 @@ export function Dashboard() {
               <p>Toque no “+” para registrar o primeiro lançamento do mês.</p>
             </div>
           ) : (
-            <>
+            <div className="dash-grid">
               {data.porCategoria.length > 0 && (
                 <div className="section">
                   <div className="section__title">Gastos por categoria</div>
@@ -182,7 +182,7 @@ export function Dashboard() {
                   </div>
                 </div>
               )}
-            </>
+            </div>
           )}
         </>
       )}

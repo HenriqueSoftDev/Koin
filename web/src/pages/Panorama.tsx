@@ -80,6 +80,7 @@ export function Panorama() {
             </div>
           </div>
 
+          <div className="panorama-charts">
           <div className="section">
             <div className="section__title">Entradas vs. gastos</div>
             <div className="card card--pad">
@@ -119,6 +120,7 @@ export function Panorama() {
                 </ResponsiveContainer>
               </div>
             </div>
+          </div>
           </div>
 
           <div className="section">

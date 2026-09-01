@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Icon, type IconName } from './Icon'
 
+// Barra inferior (mobile): 5 itens principais.
 const tabs: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/', label: 'Início', icon: 'home', end: true },
   { to: '/lancamentos', label: 'Lançamentos', icon: 'receipt' },
@@ -9,14 +10,45 @@ const tabs: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/mais', label: 'Mais', icon: 'grid' },
 ]
 
+// Menu superior (desktop): todos os destinos, sem o "Mais".
+const desktopNav: { to: string; label: string; icon: IconName; end?: boolean }[] = [
+  { to: '/', label: 'Início', icon: 'home', end: true },
+  { to: '/lancamentos', label: 'Lançamentos', icon: 'receipt' },
+  { to: '/cartoes', label: 'Cartões', icon: 'card' },
+  { to: '/patrimonio', label: 'Patrimônio', icon: 'wallet' },
+  { to: '/metas', label: 'Metas', icon: 'target' },
+  { to: '/categorias', label: 'Categorias', icon: 'tag' },
+  { to: '/panorama', label: 'Panorama', icon: 'chart' },
+]
+
 export function AppShell() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  // FAB de novo lançamento aparece nas telas de acompanhamento (não em "Mais").
   const showFab = pathname === '/' || pathname === '/lancamentos'
 
   return (
     <div className="shell">
+      {/* Barra superior — só no desktop */}
+      <header className="topnav">
+        <span className="topnav__brand">Koin</span>
+        <nav className="topnav__links" aria-label="Navegação principal">
+          {desktopNav.map((t) => (
+            <NavLink key={t.to} to={t.to} end={t.end} className="topnav__link">
+              <Icon name={t.icon} size={17} />
+              <span>{t.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+        <div className="topnav__actions">
+          <NavLink to="/config" className="topnav__icon" aria-label="Configurações">
+            <Icon name="grid" size={19} />
+          </NavLink>
+          <button className="topnav__add" onClick={() => navigate('/lancamentos/novo')}>
+            <Icon name="plus" size={17} stroke={2.2} /> Novo lançamento
+          </button>
+        </div>
+      </header>
+
       <div className="shell__scroll">
         <Outlet />
       </div>
@@ -27,6 +59,7 @@ export function AppShell() {
         </button>
       )}
 
+      {/* Barra inferior — só no mobile */}
       <nav className="bottomnav" aria-label="Navegação principal">
         {tabs.map((t) => (
           <NavLink key={t.to} to={t.to} end={t.end} className="bottomnav__item">
