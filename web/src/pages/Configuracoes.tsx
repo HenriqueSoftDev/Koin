@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { apiFetch } from '../lib/api'
 import { supabase } from '../lib/supabase'
+import { getTheme, setTheme, type Theme } from '../lib/theme'
 
 interface Me {
   userId?: string
@@ -14,6 +15,13 @@ export function Configuracoes() {
   const navigate = useNavigate()
   const [me, setMe] = useState<Me | null>(null)
   const [status, setStatus] = useState<'carregando' | 'ok' | 'erro'>('carregando')
+  const [tema, setTemaState] = useState<Theme>(getTheme)
+
+  function alternarTema() {
+    const proximo: Theme = tema === 'dark' ? 'light' : 'dark'
+    setTheme(proximo)
+    setTemaState(proximo)
+  }
 
   useEffect(() => {
     apiFetch('/me')
@@ -31,7 +39,7 @@ export function Configuracoes() {
   }
 
   return (
-    <div style={{ maxWidth: 'var(--maxw)', margin: '0 auto', paddingBottom: 24 }}>
+    <div style={{ maxWidth: 680, margin: '0 auto', paddingBottom: 24 }}>
       <div className="topbar">
         <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
           <Icon name="chevron-left" size={20} />
@@ -78,9 +86,14 @@ export function Configuracoes() {
             <div className="toggle">
               <div className="toggle__text">
                 <b>Tema escuro</b>
-                <p>Em breve</p>
+                <p>{tema === 'dark' ? 'Ativado' : 'Desativado'}</p>
               </div>
-              <button className="switch" aria-label="Tema escuro" disabled />
+              <button
+                className={`switch ${tema === 'dark' ? 'is-on' : ''}`}
+                aria-label="Tema escuro"
+                aria-pressed={tema === 'dark'}
+                onClick={alternarTema}
+              />
             </div>
           </div>
         </div>

@@ -45,7 +45,7 @@ export function Categorias() {
   const lista = categorias.filter((c) => c.tipo === tab)
 
   return (
-    <div style={{ maxWidth: 'var(--maxw)', margin: '0 auto', paddingBottom: 24 }}>
+    <div style={{ paddingBottom: 24 }}>
       <div className="topbar">
         <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
           <Icon name="chevron-left" size={20} />
@@ -100,7 +100,7 @@ export function Categorias() {
             </div>
           ) : (
             <div className="card card--pad">
-              <div className="rows">
+              <div className="rows rows--cols">
                 {lista.map((c) => (
                   <div className="row" key={c.id}>
                     <CategoryIcon icon={c.icon} cor={c.cor} />

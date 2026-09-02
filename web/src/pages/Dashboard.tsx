@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon'
 import { formatBRL, MESES } from '../lib/format'
 import { getDashboard, type Dashboard as DashboardData } from '../features/dashboard'
 import { formaLabel, setPago } from '../features/lancamentos'
+import { listCartoes, type Cartao } from '../features/cartoes'
 
 const hoje = new Date()
 
@@ -14,6 +15,7 @@ export function Dashboard() {
   const [ano, setAno] = useState(hoje.getFullYear())
   const [mes, setMes] = useState(hoje.getMonth() + 1) // 1-12
   const [data, setData] = useState<DashboardData | null>(null)
+  const [cartoes, setCartoes] = useState<Cartao[]>([])
   const [status, setStatus] = useState<'carregando' | 'ok' | 'erro'>('carregando')
 
   const carregar = useCallback(() => {
@@ -25,6 +27,10 @@ export function Dashboard() {
       })
       .catch(() => setStatus('erro'))
   }, [ano, mes])
+
+  useEffect(() => {
+    listCartoes().then(setCartoes).catch(() => setCartoes([]))
+  }, [])
 
   useEffect(() => {
     carregar()
@@ -108,6 +114,7 @@ export function Dashboard() {
             </div>
           ) : (
             <div className="dash-grid">
+              <div className="dash-col">
               {data.porCategoria.length > 0 && (
                 <div className="section">
                   <div className="section__title">Gastos por categoria</div>
@@ -122,6 +129,38 @@ export function Dashboard() {
                           <span className="legend__pct tnum">{Math.round((c.total / totalGastosCat) * 100)}%</span>
                         </div>
                       ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+              </div>
+
+              <div className="dash-col">
+              {cartoes.length > 0 && (
+                <div className="section">
+                  <div className="section__title">Cartões</div>
+                  <div className="card card--pad">
+                    <div className="rows">
+                      {cartoes.map((c) => {
+                        const usado = c.limite > 0 ? (c.limiteUsado / c.limite) * 100 : 0
+                        return (
+                          <button
+                            className="row"
+                            key={c.id}
+                            onClick={() => navigate(`/cartoes/${c.id}`)}
+                            style={{ width: '100%', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left' }}
+                          >
+                            <CategoryIcon icon="card" cor={c.cor} small />
+                            <div className="row__body">
+                              <div className="row__title">{c.nome}</div>
+                              <div className="hbar__track" style={{ marginTop: 6 }}>
+                                <div className="hbar__fill" style={{ width: `${Math.min(usado, 100)}%`, background: c.cor }} />
+                              </div>
+                            </div>
+                            <div className="row__value tnum">{formatBRL(c.faturaAberta)}</div>
+                          </button>
+                        )
+                      })}
                     </div>
                   </div>
                 </div>
@@ -182,6 +221,7 @@ export function Dashboard() {
                   </div>
                 </div>
               )}
+              </div>
             </div>
           )}
         </>

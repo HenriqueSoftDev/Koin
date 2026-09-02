@@ -45,7 +45,7 @@ export function Cartoes() {
       )}
 
       {status === 'ok' && cartoes.length > 0 && (
-        <div className="section" style={{ display: 'grid', gap: 12 }}>
+        <div className="section cards-2" style={{ display: 'grid', gap: 12 }}>
           {cartoes.map((c) => {
             const usado = c.limite > 0 ? (c.limiteUsado / c.limite) * 100 : 0
             return (

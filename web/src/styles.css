@@ -169,18 +169,27 @@
   .shell__scroll {
     padding: 18px 12px 48px;
   }
-  /* dashboard em 2 colunas (masonry, lida com alturas diferentes) */
-  .dash-grid {
-    column-count: 2;
-    column-gap: 8px;
-  }
-  .dash-grid > .section {
-    break-inside: avoid;
-    display: inline-block;
-    width: 100%;
-  }
   /* gráficos do Panorama lado a lado */
   .panorama-charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+    align-items: start;
+  }
+  /* listas em 2 colunas (categorias) */
+  .rows--cols {
+    column-count: 2;
+    column-gap: 28px;
+  }
+  .rows--cols > .row {
+    break-inside: avoid;
+  }
+  /* grids de cards (metas) em 2 colunas */
+  .cards-2 {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  /* colunas explícitas do dashboard */
+  .dash-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 16px;
@@ -307,14 +316,14 @@
 /* card de destaque (saldo/fatura) */
 .hero {
   margin: 4px 16px 0;
-  background: var(--primary);
-  color: #fff;
+  background: var(--hero-bg);
+  color: var(--hero-ink);
   border-radius: var(--r);
   padding: 16px 18px;
 }
 .hero__label {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.66);
+  color: var(--hero-muted);
   font-weight: 500;
 }
 .hero__value {
@@ -331,11 +340,11 @@
   font-size: 12.5px;
 }
 .hero__row span {
-  color: rgba(255, 255, 255, 0.66);
+  color: var(--hero-muted);
 }
 .hero__row b {
   display: block;
-  color: #fff;
+  color: var(--hero-ink);
   font-size: 14px;
   margin-top: 2px;
 }
@@ -657,7 +666,7 @@
 .chip.is-active {
   border-color: var(--ink);
   background: var(--ink);
-  color: #fff;
+  color: var(--surface);
 }
 
 /* toggle */

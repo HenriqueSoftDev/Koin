@@ -42,7 +42,7 @@ export function Panorama() {
   const chart = data?.meses.map((m) => ({ mes: abrev(m.mes), entradas: m.entradas, gastos: m.gastos, acumulado: m.acumulado })) ?? []
 
   return (
-    <div style={{ maxWidth: 'var(--maxw)', margin: '0 auto', paddingBottom: 24 }}>
+    <div style={{ paddingBottom: 24 }}>
       <div className="topbar">
         <button className="topbar__back" onClick={() => navigate('/mais')} aria-label="Voltar">
           <Icon name="chevron-left" size={20} />

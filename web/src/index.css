@@ -29,6 +29,11 @@
   --primary: #1c1f22;
   --primary-ink: #ffffff;
 
+  /* card de destaque (saldo) — escuro nos dois temas */
+  --hero-bg: #1c1f22;
+  --hero-ink: #ffffff;
+  --hero-muted: rgba(255, 255, 255, 0.62);
+
   /* paleta de categorias (ícones coloridos, estilo Organizze) */
   --c-red: #ec5b8a;
   --c-purple: #7c5ce0;
@@ -64,6 +69,44 @@
 
   font-synthesis: none;
   -webkit-text-size-adjust: 100%;
+}
+
+/* ===================== tema escuro (neutro, minimalista) ===================== */
+:root[data-theme='dark'] {
+  --bg: #0e1311;
+  --surface: #171d1a;
+  --surface-2: #222a27;
+  --surface-3: #141a17;
+
+  --ink: #e8edea;
+  --ink-2: #9aa5a0;
+  --ink-3: #6c7772;
+
+  --line: #262e2b;
+  --line-2: #323b37;
+
+  --pos: #35c98a;
+  --pos-soft: #16271f;
+  --neg: #f0696e;
+  --neg-soft: #2a1719;
+  --warn: #e0a94a;
+  --warn-soft: #2a2314;
+  --brand: #35c98a;
+  --brand-ink: #7fe0b8;
+
+  /* botão primário claro no escuro (alto contraste) */
+  --primary: #e8edea;
+  --primary-ink: #14181a;
+
+  /* card de destaque continua escuro, um degrau acima do fundo */
+  --hero-bg: #1a2320;
+  --hero-ink: #e8edea;
+  --hero-muted: rgba(232, 237, 234, 0.55);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.4);
+
+  color-scheme: dark;
 }
 
 * {
