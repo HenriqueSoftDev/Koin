@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { DonutChart } from '../components/DonutChart'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { Icon } from '../components/Icon'
+import { InfoHint } from '../components/InfoHint'
 import { formatBRL, MESES } from '../lib/format'
 import { getDashboard, type Dashboard as DashboardData } from '../features/dashboard'
 import { formaLabel, setPago } from '../features/lancamentos'
@@ -117,7 +118,10 @@ export function Dashboard() {
               <div className="dash-col">
               {data.porCategoria.length > 0 && (
                 <div className="section">
-                  <div className="section__title">Gastos por categoria</div>
+                  <div className="section__title">
+                    Gastos por categoria
+                    <InfoHint text="Distribuição das suas saídas do mês por categoria. A rosca mostra o quanto cada categoria representa do total gasto — passe o mouse (ou toque) numa fatia para ver o valor exato." />
+                  </div>
                   <div className="card card--pad">
                     <DonutChart data={data.porCategoria} centerLabel="Total" centerValue={formatBRL(totalGastosCat)} />
                     <div className="legend">
@@ -138,7 +142,10 @@ export function Dashboard() {
               <div className="dash-col">
               {cartoes.length > 0 && (
                 <div className="section">
-                  <div className="section__title">Cartões</div>
+                  <div className="section__title">
+                    Cartões
+                    <InfoHint text="Fatura em aberto de cada cartão e quanto do limite já foi usado (a barra). Toque num cartão para ver a fatura detalhada e as compras parceladas." />
+                  </div>
                   <div className="card card--pad">
                     <div className="rows">
                       {cartoes.map((c) => {
@@ -168,7 +175,10 @@ export function Dashboard() {
 
               {data.fixos.length > 0 && (
                 <div className="section">
-                  <div className="section__title">Contas fixas · {fixosPagos}/{data.fixos.length} pagas</div>
+                  <div className="section__title">
+                    Contas fixas · {fixosPagos}/{data.fixos.length} pagas
+                    <InfoHint text="Suas despesas fixas do mês (aluguel, assinaturas, contas). O contador mostra quantas já foram pagas; toque no selo Pago/Pendente para alternar o status." />
+                  </div>
                   <div className="card card--pad">
                     <div className="rows">
                       {data.fixos.map((f) => (
@@ -203,7 +213,10 @@ export function Dashboard() {
 
               {data.porForma.length > 0 && (
                 <div className="section">
-                  <div className="section__title">Por forma de pagamento</div>
+                  <div className="section__title">
+                    Por forma de pagamento
+                    <InfoHint text="Total das saídas do mês agrupado por forma de pagamento (Pix, débito, dinheiro, cartão). A barra é proporcional à maior forma, ajudando a comparar rapidamente." />
+                  </div>
                   <div className="card card--pad">
                     <div className="hbars">
                       {data.porForma.map((f) => (

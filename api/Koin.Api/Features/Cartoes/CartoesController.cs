@@ -36,6 +36,20 @@ public class CartoesController : ControllerBase
         CancellationToken ct)
         => Ok(await _service.GetFaturaAsync(id, ano, mes, ct));
 
+    /// <summary>Compras parceladas do cartão (agrupadas por compra), com detecção de parcelas faltantes.</summary>
+    [HttpGet("{id:guid}/compras")]
+    [ProducesResponseType(typeof(IReadOnlyList<CompraResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<CompraResponse>>> Compras(Guid id, CancellationToken ct)
+        => Ok(await _service.ListComprasAsync(id, ct));
+
+    /// <summary>Recompõe as parcelas faltantes de uma compra (ex.: alguma foi excluída por engano).</summary>
+    [HttpPost("{id:guid}/compras/{compraId:guid}/recompor")]
+    [ProducesResponseType(typeof(RecomporCompraResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<RecomporCompraResponse>> Recompor(Guid id, Guid compraId, CancellationToken ct)
+        => Ok(await _service.RecomporCompraAsync(id, compraId, ct));
+
     [HttpPost]
     [ProducesResponseType(typeof(CartaoResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

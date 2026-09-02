@@ -8,4 +8,6 @@ public interface ICartaoService
     Task<CartaoResponse> UpdateAsync(Guid id, UpdateCartaoRequest request, CancellationToken ct = default);
     Task DeleteAsync(Guid id, CancellationToken ct = default);
     Task<FaturaResponse> GetFaturaAsync(Guid cartaoId, int ano, int mes, CancellationToken ct = default);
+    Task<IReadOnlyList<CompraResponse>> ListComprasAsync(Guid cartaoId, CancellationToken ct = default);
+    Task<RecomporCompraResponse> RecomporCompraAsync(Guid cartaoId, Guid compraId, CancellationToken ct = default);
 }

@@ -29,6 +29,24 @@ export interface Fatura {
   itens: FaturaItem[]
 }
 
+export interface Compra {
+  compraId: string
+  descricao: string
+  primeiraData: string
+  valorParcela: number
+  valorTotal: number
+  parcelaTotal: number
+  parcelasPresentes: number
+  faltantes: number[]
+  completa: boolean
+  categoria: CategoriaResumo | null
+}
+
+export interface RecomporResultado {
+  restauradas: number
+  numeros: number[]
+}
+
 export interface CreateCartaoInput {
   nome: string
   cor: string
@@ -55,6 +73,16 @@ export function getCartao(id: string): Promise<Cartao> {
 
 export function getFatura(id: string, ano: number, mes: number): Promise<Fatura> {
   return apiFetch(`/cartoes/${id}/fatura?ano=${ano}&mes=${mes}`).then((r) => parse<Fatura>(r))
+}
+
+export function listCompras(cartaoId: string): Promise<Compra[]> {
+  return apiFetch(`/cartoes/${cartaoId}/compras`).then((r) => parse<Compra[]>(r))
+}
+
+export function recomporCompra(cartaoId: string, compraId: string): Promise<RecomporResultado> {
+  return apiFetch(`/cartoes/${cartaoId}/compras/${compraId}/recompor`, { method: 'POST' }).then((r) =>
+    parse<RecomporResultado>(r),
+  )
 }
 
 export function createCartao(input: CreateCartaoInput): Promise<Cartao> {

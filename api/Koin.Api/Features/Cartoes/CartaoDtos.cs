@@ -51,3 +51,21 @@ public record FaturaItem(
     CategoriaResumo? Categoria);
 
 public record FaturaResponse(int Ano, int Mes, decimal Total, IReadOnlyList<FaturaItem> Itens);
+
+/// <summary>
+/// Resumo de uma compra parcelada (agrupada por <c>CompraId</c>). Usado para
+/// detectar e recompor parcelas que foram excluídas por engano.
+/// </summary>
+public record CompraResponse(
+    Guid CompraId,
+    string Descricao,
+    DateOnly PrimeiraData,
+    decimal ValorParcela,
+    decimal ValorTotal,
+    int ParcelaTotal,
+    int ParcelasPresentes,
+    IReadOnlyList<int> Faltantes,
+    bool Completa,
+    CategoriaResumo? Categoria);
+
+public record RecomporCompraResponse(int Restauradas, IReadOnlyList<int> Numeros);

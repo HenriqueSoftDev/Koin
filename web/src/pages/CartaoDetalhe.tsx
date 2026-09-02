@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { CategoryIcon } from '../components/CategoryIcon'
+import { InfoHint } from '../components/InfoHint'
 import { formatBRL, formatDayMonth, MESES } from '../lib/format'
-import { getCartao, getFatura, type Cartao, type Fatura } from '../features/cartoes'
+import { getCartao, getFatura, listCompras, recomporCompra, type Cartao, type Compra, type Fatura } from '../features/cartoes'
 
 const hoje = new Date()
 
@@ -15,6 +16,9 @@ export function CartaoDetalhe() {
   const [ano, setAno] = useState(hoje.getFullYear())
   const [mes, setMes] = useState(hoje.getMonth() + 1)
   const [status, setStatus] = useState<'carregando' | 'ok' | 'erro'>('carregando')
+  const [compras, setCompras] = useState<Compra[]>([])
+  const [recompondo, setRecompondo] = useState<string | null>(null)
+  const [aviso, setAviso] = useState('')
 
   const carregar = useCallback(() => {
     if (!id) return
@@ -31,6 +35,31 @@ export function CartaoDetalhe() {
   useEffect(() => {
     carregar()
   }, [carregar])
+
+  const carregarCompras = useCallback(() => {
+    if (!id) return
+    listCompras(id).then(setCompras).catch(() => setCompras([]))
+  }, [id])
+
+  useEffect(() => {
+    carregarCompras()
+  }, [carregarCompras])
+
+  async function recompor(compraId: string) {
+    if (!id) return
+    setRecompondo(compraId)
+    setAviso('')
+    try {
+      const res = await recomporCompra(id, compraId)
+      carregarCompras()
+      carregar() // atualiza fatura/limite do mês atual
+      setAviso(res.restauradas > 0 ? `${res.restauradas} parcela(s) recomposta(s).` : 'Nada a recompor.')
+    } catch {
+      setAviso('Não foi possível recompor as parcelas.')
+    } finally {
+      setRecompondo(null)
+    }
+  }
 
   function mudarMes(delta: number) {
     const d = new Date(ano, mes - 1 + delta, 1)
@@ -108,6 +137,50 @@ export function CartaoDetalhe() {
           </div>
         )}
       </div>
+
+      {compras.length > 0 && (
+        <div className="section" style={{ paddingTop: 0 }}>
+          <div className="section__title">
+            Compras parceladas
+            <InfoHint text="Compras deste cartão divididas em parcelas. Se você excluiu uma parcela por engano, use “Recompor” para recriar as que estão faltando, com a data e o valor corretos." />
+          </div>
+          <div className="card card--pad">
+            <div className="rows">
+              {compras.map((c) => (
+                <div className="row" key={c.compraId}>
+                  {c.categoria && <CategoryIcon icon={c.categoria.icon} cor={c.categoria.cor} small />}
+                  <div className="row__body">
+                    <div className="row__title">{c.descricao}</div>
+                    <div className="row__meta">
+                      {c.parcelasPresentes}/{c.parcelaTotal} parcelas · {formatBRL(c.valorParcela)}/mês
+                      {!c.completa && (
+                        <span className="pill pill--warn" style={{ padding: '1px 7px' }}>
+                          faltam {c.faltantes.length}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {c.completa ? (
+                    <span className="pill pill--pos" style={{ padding: '2px 8px' }}>
+                      <Icon name="check" size={12} stroke={2.6} /> completa
+                    </span>
+                  ) : (
+                    <button
+                      className="btn btn--outline"
+                      style={{ width: 'auto', padding: '8px 12px', flex: 'none' }}
+                      onClick={() => recompor(c.compraId)}
+                      disabled={recompondo === c.compraId}
+                    >
+                      {recompondo === c.compraId ? 'Recompondo…' : 'Recompor'}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            {aviso && <div className="page__sub" style={{ margin: '10px 2px 0' }}>{aviso}</div>}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

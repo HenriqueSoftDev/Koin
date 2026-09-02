@@ -722,6 +722,61 @@
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
 }
 
+/* ---------- splash enquanto a sessão é verificada ---------- */
+.app-splash {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--brand);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- balão de ajuda ("i") ---------- */
+.infohint {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.infohint__btn {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  transition: color 0.15s, background 0.15s;
+}
+.infohint__btn:hover,
+.infohint__btn[aria-expanded='true'] {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.infohint__pop {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  z-index: 40;
+  width: max-content;
+  max-width: min(250px, 74vw);
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: var(--shadow);
+}
+
 /* ---------- página de formulário (base: mobile / tela cheia) ---------- */
 .formpage {
   max-width: var(--maxw);

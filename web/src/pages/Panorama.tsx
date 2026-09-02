@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { InfoHint } from '../components/InfoHint'
 import { ChartTooltip } from '../components/ChartTooltip'
 import { formatBRL, MESES } from '../lib/format'
 import { getPanorama, type Panorama as PanoramaData } from '../features/panorama'
@@ -82,7 +83,10 @@ export function Panorama() {
 
           <div className="panorama-charts">
           <div className="section">
-            <div className="section__title">Entradas vs. gastos</div>
+            <div className="section__title">
+              Entradas vs. gastos
+              <InfoHint text="Compara, mês a mês do ano selecionado, o total que entrou (receitas) com o total que saiu (gastos). Barras de entradas acima das de gastos indicam meses em que você guardou dinheiro." />
+            </div>
             <div className="card card--pad">
               <div style={{ width: '100%', height: 200 }}>
                 <ResponsiveContainer>
@@ -104,7 +108,10 @@ export function Panorama() {
           </div>
 
           <div className="section">
-            <div className="section__title">Saldo acumulado no ano</div>
+            <div className="section__title">
+              Saldo acumulado no ano
+              <InfoHint text="Soma corrente do saldo (entradas menos gastos) ao longo do ano: cada mês soma o resultado ao anterior. Mostra se, no acumulado, você está no positivo ou no negativo." />
+            </div>
             <div className="card card--pad">
               <div style={{ width: '100%', height: 180 }}>
                 <ResponsiveContainer>
@@ -124,7 +131,10 @@ export function Panorama() {
           </div>
 
           <div className="section">
-            <div className="section__title">Mês a mês</div>
+            <div className="section__title">
+              Mês a mês
+              <InfoHint text="Tabela com os números de cada mês do ano: entradas, gastos e o saldo do mês. É o detalhamento por trás dos gráficos acima." />
+            </div>
             <div className="card card--pad" style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>

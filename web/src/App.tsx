@@ -1,7 +1,9 @@
 import { useRef } from 'react'
-import { matchPath, Route, Routes, useLocation, type Location } from 'react-router-dom'
+import { matchPath, Navigate, Route, Routes, useLocation, type Location } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { FormModal } from './components/FormModal'
+import { isSupabaseConfigured } from './lib/supabase'
+import { useSession } from './lib/session'
 import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
 import { Lancamentos } from './pages/Lancamentos'
@@ -46,6 +48,7 @@ const HOME_LOCATION = { pathname: '/', search: '', hash: '', state: null, key: '
 // conectar os dados reais; por ora as telas ficam navegáveis para validação.
 export default function App() {
   const location = useLocation()
+  const { session, loading } = useSession()
   const state = location.state as { background?: Location } | null
   const isModalRoute = MODAL_ROUTES.some((p) => matchPath(p, location.pathname))
 
@@ -56,6 +59,16 @@ export default function App() {
   if (!isModalRoute) lastNonModal.current = location
 
   const background = state?.background ?? (isModalRoute ? lastNonModal.current : undefined)
+
+  // Gate de sessão. Enquanto a sessão persistida é restaurada, mostra um splash
+  // (evita piscar o login). Sem Supabase configurado (dev sem env), não bloqueia.
+  if (loading) return <div className="app-splash">Koin</div>
+  if (isSupabaseConfigured && !session && location.pathname !== '/login') {
+    return <Navigate to="/login" replace />
+  }
+  if (session && location.pathname === '/login') {
+    return <Navigate to="/" replace />
+  }
 
   return (
     <>
