@@ -22,18 +22,20 @@ import { Panorama } from './pages/Panorama'
 import { Mais } from './pages/Mais'
 import { Configuracoes } from './pages/Configuracoes'
 
-// Formulários de criação/edição: abrem como modal (diálogo no desktop, tela
-// cheia no mobile) por cima da tela atual.
-const FORM_ROUTES = [
+// Formulários e detalhes: abrem como modal (diálogo no desktop, tela cheia no
+// mobile) por cima da tela atual.
+const MODAL_ROUTES = [
   '/lancamentos/novo',
   '/lancamentos/:id/editar',
   '/cartoes/novo',
   '/cartoes/:id/editar',
+  '/cartoes/:id',
   '/patrimonio/transferencia',
   '/patrimonio/conta',
   '/patrimonio/conta/:id',
   '/metas/nova',
   '/metas/:id/editar',
+  '/metas/:id',
   '/categorias/nova',
   '/categorias/:id/editar',
 ]
@@ -45,15 +47,15 @@ const HOME_LOCATION = { pathname: '/', search: '', hash: '', state: null, key: '
 export default function App() {
   const location = useLocation()
   const state = location.state as { background?: Location } | null
-  const isFormRoute = FORM_ROUTES.some((p) => matchPath(p, location.pathname))
+  const isModalRoute = MODAL_ROUTES.some((p) => matchPath(p, location.pathname))
 
   // Guarda a última tela "normal" para desenhá-la atrás do modal — assim o
-  // fundo é sempre a tela de onde o formulário foi aberto, sem precisar passar
+  // fundo é sempre a tela de onde o modal foi aberto, sem precisar passar
   // estado em cada navegação.
-  const lastNonForm = useRef<Location>(HOME_LOCATION)
-  if (!isFormRoute) lastNonForm.current = location
+  const lastNonModal = useRef<Location>(HOME_LOCATION)
+  if (!isModalRoute) lastNonModal.current = location
 
-  const background = state?.background ?? (isFormRoute ? lastNonForm.current : undefined)
+  const background = state?.background ?? (isModalRoute ? lastNonModal.current : undefined)
 
   return (
     <>
@@ -92,17 +94,19 @@ export default function App() {
       </Routes>
 
       {/* Modal por cima da tela de fundo */}
-      {isFormRoute && (
+      {isModalRoute && (
         <Routes location={location}>
           <Route path="/lancamentos/novo" element={<FormModal><NovoLancamento /></FormModal>} />
           <Route path="/lancamentos/:id/editar" element={<FormModal><EditarLancamento /></FormModal>} />
           <Route path="/cartoes/novo" element={<FormModal><NovoCartao /></FormModal>} />
           <Route path="/cartoes/:id/editar" element={<FormModal><NovoCartao /></FormModal>} />
+          <Route path="/cartoes/:id" element={<FormModal><CartaoDetalhe /></FormModal>} />
           <Route path="/patrimonio/transferencia" element={<FormModal><Transferencia /></FormModal>} />
           <Route path="/patrimonio/conta" element={<FormModal><NovaConta /></FormModal>} />
           <Route path="/patrimonio/conta/:id" element={<FormModal><NovaConta /></FormModal>} />
           <Route path="/metas/nova" element={<FormModal><NovaMeta /></FormModal>} />
           <Route path="/metas/:id/editar" element={<FormModal><NovaMeta /></FormModal>} />
+          <Route path="/metas/:id" element={<FormModal><MetaDetalhe /></FormModal>} />
           <Route path="/categorias/nova" element={<FormModal><NovaCategoria /></FormModal>} />
           <Route path="/categorias/:id/editar" element={<FormModal><NovaCategoria /></FormModal>} />
         </Routes>

@@ -52,7 +52,7 @@ export function MetaDetalhe() {
   const pct = meta && meta.valorTotal > 0 ? Math.round((meta.aportado / meta.valorTotal) * 100) : 0
 
   return (
-    <div style={{ maxWidth: 'var(--maxw)', margin: '0 auto', paddingBottom: 24 }}>
+    <div className="formpage" style={{ paddingBottom: 24 }}>
       <div className="topbar">
         <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
           <Icon name="chevron-left" size={20} />
