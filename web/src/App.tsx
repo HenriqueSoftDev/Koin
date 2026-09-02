@@ -1,5 +1,7 @@
-import { Route, Routes } from 'react-router-dom'
+import { useRef } from 'react'
+import { matchPath, Route, Routes, useLocation, type Location } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
+import { FormModal } from './components/FormModal'
 import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
 import { Lancamentos } from './pages/Lancamentos'
@@ -20,40 +22,91 @@ import { Panorama } from './pages/Panorama'
 import { Mais } from './pages/Mais'
 import { Configuracoes } from './pages/Configuracoes'
 
+// Formulários de criação/edição: abrem como modal (diálogo no desktop, tela
+// cheia no mobile) por cima da tela atual.
+const FORM_ROUTES = [
+  '/lancamentos/novo',
+  '/lancamentos/:id/editar',
+  '/cartoes/novo',
+  '/cartoes/:id/editar',
+  '/patrimonio/transferencia',
+  '/patrimonio/conta',
+  '/patrimonio/conta/:id',
+  '/metas/nova',
+  '/metas/:id/editar',
+  '/categorias/nova',
+  '/categorias/:id/editar',
+]
+
+const HOME_LOCATION = { pathname: '/', search: '', hash: '', state: null, key: 'default' } as Location
+
 // Nota: o gate de sessão (redirecionar para /login sem login) será ligado ao
 // conectar os dados reais; por ora as telas ficam navegáveis para validação.
 export default function App() {
+  const location = useLocation()
+  const state = location.state as { background?: Location } | null
+  const isFormRoute = FORM_ROUTES.some((p) => matchPath(p, location.pathname))
+
+  // Guarda a última tela "normal" para desenhá-la atrás do modal — assim o
+  // fundo é sempre a tela de onde o formulário foi aberto, sem precisar passar
+  // estado em cada navegação.
+  const lastNonForm = useRef<Location>(HOME_LOCATION)
+  if (!isFormRoute) lastNonForm.current = location
+
+  const background = state?.background ?? (isFormRoute ? lastNonForm.current : undefined)
+
   return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
+    <>
+      <Routes location={background ?? location}>
+        <Route path="/login" element={<Login />} />
 
-      {/* Formulários e detalhes: tela cheia (com voltar, sem barra inferior) */}
-      <Route path="/lancamentos/novo" element={<NovoLancamento />} />
-      <Route path="/lancamentos/:id/editar" element={<EditarLancamento />} />
-      <Route path="/cartoes/novo" element={<NovoCartao />} />
-      <Route path="/cartoes/:id" element={<CartaoDetalhe />} />
-      <Route path="/patrimonio/transferencia" element={<Transferencia />} />
-      <Route path="/patrimonio/conta" element={<NovaConta />} />
-      <Route path="/patrimonio/conta/:id" element={<NovaConta />} />
-      <Route path="/cartoes/:id/editar" element={<NovoCartao />} />
-      <Route path="/metas/nova" element={<NovaMeta />} />
-      <Route path="/metas/:id/editar" element={<NovaMeta />} />
-      <Route path="/metas/:id" element={<MetaDetalhe />} />
-      <Route path="/categorias/nova" element={<NovaCategoria />} />
-      <Route path="/categorias/:id/editar" element={<NovaCategoria />} />
+        {/* Fallback em tela cheia (acesso direto por URL, sem tela de fundo) */}
+        <Route path="/lancamentos/novo" element={<NovoLancamento />} />
+        <Route path="/lancamentos/:id/editar" element={<EditarLancamento />} />
+        <Route path="/cartoes/novo" element={<NovoCartao />} />
+        <Route path="/cartoes/:id/editar" element={<NovoCartao />} />
+        <Route path="/patrimonio/transferencia" element={<Transferencia />} />
+        <Route path="/patrimonio/conta" element={<NovaConta />} />
+        <Route path="/patrimonio/conta/:id" element={<NovaConta />} />
+        <Route path="/metas/nova" element={<NovaMeta />} />
+        <Route path="/metas/:id/editar" element={<NovaMeta />} />
+        <Route path="/categorias/nova" element={<NovaCategoria />} />
+        <Route path="/categorias/:id/editar" element={<NovaCategoria />} />
 
-      {/* Telas com navegação inferior (inclui as do menu "Mais") */}
-      <Route element={<AppShell />}>
-        <Route index element={<Dashboard />} />
-        <Route path="/lancamentos" element={<Lancamentos />} />
-        <Route path="/cartoes" element={<Cartoes />} />
-        <Route path="/patrimonio" element={<Patrimonio />} />
-        <Route path="/mais" element={<Mais />} />
-        <Route path="/metas" element={<Metas />} />
-        <Route path="/categorias" element={<Categorias />} />
-        <Route path="/panorama" element={<Panorama />} />
-        <Route path="/config" element={<Configuracoes />} />
-      </Route>
-    </Routes>
+        {/* Detalhes: seguem em tela cheia */}
+        <Route path="/cartoes/:id" element={<CartaoDetalhe />} />
+        <Route path="/metas/:id" element={<MetaDetalhe />} />
+
+        {/* Telas com navegação (inclui as do menu "Mais") */}
+        <Route element={<AppShell />}>
+          <Route index element={<Dashboard />} />
+          <Route path="/lancamentos" element={<Lancamentos />} />
+          <Route path="/cartoes" element={<Cartoes />} />
+          <Route path="/patrimonio" element={<Patrimonio />} />
+          <Route path="/mais" element={<Mais />} />
+          <Route path="/metas" element={<Metas />} />
+          <Route path="/categorias" element={<Categorias />} />
+          <Route path="/panorama" element={<Panorama />} />
+          <Route path="/config" element={<Configuracoes />} />
+        </Route>
+      </Routes>
+
+      {/* Modal por cima da tela de fundo */}
+      {isFormRoute && (
+        <Routes location={location}>
+          <Route path="/lancamentos/novo" element={<FormModal><NovoLancamento /></FormModal>} />
+          <Route path="/lancamentos/:id/editar" element={<FormModal><EditarLancamento /></FormModal>} />
+          <Route path="/cartoes/novo" element={<FormModal><NovoCartao /></FormModal>} />
+          <Route path="/cartoes/:id/editar" element={<FormModal><NovoCartao /></FormModal>} />
+          <Route path="/patrimonio/transferencia" element={<FormModal><Transferencia /></FormModal>} />
+          <Route path="/patrimonio/conta" element={<FormModal><NovaConta /></FormModal>} />
+          <Route path="/patrimonio/conta/:id" element={<FormModal><NovaConta /></FormModal>} />
+          <Route path="/metas/nova" element={<FormModal><NovaMeta /></FormModal>} />
+          <Route path="/metas/:id/editar" element={<FormModal><NovaMeta /></FormModal>} />
+          <Route path="/categorias/nova" element={<FormModal><NovaCategoria /></FormModal>} />
+          <Route path="/categorias/:id/editar" element={<FormModal><NovaCategoria /></FormModal>} />
+        </Routes>
+      )}
+    </>
   )
 }

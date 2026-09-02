@@ -74,7 +74,7 @@ export function EditarLancamento() {
   }
 
   return (
-    <div style={{ maxWidth: 'var(--maxw)', margin: '0 auto', minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
+    <div className="formpage">
       <div className="topbar">
         <button className="topbar__back" onClick={() => navigate(-1)} aria-label="Voltar">
           <Icon name="chevron-left" size={20} />
