@@ -82,6 +82,27 @@ public class MetaService : IMetaService
         return await ReadResponseAsync(metaId, ct);
     }
 
+    public async Task<MetaResponse> UpdateAporteAsync(Guid metaId, Guid aporteId, CreateAporteRequest request, CancellationToken ct = default)
+    {
+        var aporte = await FindAporteOwnedAsync(metaId, aporteId, ct);
+        aporte.Valor = request.Valor;
+        aporte.Data = request.Data;
+        await _db.SaveChangesAsync(ct);
+        return await ReadResponseAsync(metaId, ct);
+    }
+
+    public async Task<MetaResponse> DeleteAporteAsync(Guid metaId, Guid aporteId, CancellationToken ct = default)
+    {
+        var aporte = await FindAporteOwnedAsync(metaId, aporteId, ct);
+        _db.Aportes.Remove(aporte);
+        await _db.SaveChangesAsync(ct);
+        return await ReadResponseAsync(metaId, ct);
+    }
+
+    private async Task<Aporte> FindAporteOwnedAsync(Guid metaId, Guid aporteId, CancellationToken ct) =>
+        await _db.Aportes.FirstOrDefaultAsync(a => a.Id == aporteId && a.MetaId == metaId && a.UserId == _currentUser.Id, ct)
+        ?? throw new NotFoundException("Aporte", aporteId);
+
     // Leitura (sem rastreamento) para respostas.
     private async Task<MetaResponse> ReadResponseAsync(Guid id, CancellationToken ct) =>
         ToResponse(await _db.Metas.AsNoTracking().Include(m => m.Aportes)

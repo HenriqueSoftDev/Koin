@@ -117,7 +117,12 @@ export function CartaoDetalhe() {
           <div className="card card--pad">
             <div className="rows">
               {fatura.itens.map((it) => (
-                <div className="row" key={it.id}>
+                <div
+                  className="row"
+                  key={it.id}
+                  onClick={() => navigate(`/lancamentos/${it.id}/editar`)}
+                  style={{ cursor: 'pointer' }}
+                >
                   {it.categoria && <CategoryIcon icon={it.categoria.icon} cor={it.categoria.cor} small />}
                   <div className="row__body">
                     <div className="row__title">{it.descricao}</div>

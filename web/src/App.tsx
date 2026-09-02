@@ -113,13 +113,13 @@ export default function App() {
           <Route path="/lancamentos/:id/editar" element={<FormModal><EditarLancamento /></FormModal>} />
           <Route path="/cartoes/novo" element={<FormModal><NovoCartao /></FormModal>} />
           <Route path="/cartoes/:id/editar" element={<FormModal><NovoCartao /></FormModal>} />
-          <Route path="/cartoes/:id" element={<FormModal><CartaoDetalhe /></FormModal>} />
+          <Route path="/cartoes/:id" element={<FormModal keepNav><CartaoDetalhe /></FormModal>} />
           <Route path="/patrimonio/transferencia" element={<FormModal><Transferencia /></FormModal>} />
           <Route path="/patrimonio/conta" element={<FormModal><NovaConta /></FormModal>} />
           <Route path="/patrimonio/conta/:id" element={<FormModal><NovaConta /></FormModal>} />
           <Route path="/metas/nova" element={<FormModal><NovaMeta /></FormModal>} />
           <Route path="/metas/:id/editar" element={<FormModal><NovaMeta /></FormModal>} />
-          <Route path="/metas/:id" element={<FormModal><MetaDetalhe /></FormModal>} />
+          <Route path="/metas/:id" element={<FormModal keepNav><MetaDetalhe /></FormModal>} />
           <Route path="/categorias/nova" element={<FormModal><NovaCategoria /></FormModal>} />
           <Route path="/categorias/:id/editar" element={<FormModal><NovaCategoria /></FormModal>} />
         </Routes>

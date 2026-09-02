@@ -56,4 +56,19 @@ public class MetasController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<MetaResponse>> AddAporte(Guid id, CreateAporteRequest request, CancellationToken ct)
         => Ok(await _service.AddAporteAsync(id, request, ct));
+
+    /// <summary>Edita um aporte (valor/data).</summary>
+    [HttpPut("{id:guid}/aportes/{aporteId:guid}")]
+    [ProducesResponseType(typeof(MetaResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<MetaResponse>> UpdateAporte(Guid id, Guid aporteId, CreateAporteRequest request, CancellationToken ct)
+        => Ok(await _service.UpdateAporteAsync(id, aporteId, request, ct));
+
+    /// <summary>Remove um aporte da meta.</summary>
+    [HttpDelete("{id:guid}/aportes/{aporteId:guid}")]
+    [ProducesResponseType(typeof(MetaResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<MetaResponse>> DeleteAporte(Guid id, Guid aporteId, CancellationToken ct)
+        => Ok(await _service.DeleteAporteAsync(id, aporteId, ct));
 }

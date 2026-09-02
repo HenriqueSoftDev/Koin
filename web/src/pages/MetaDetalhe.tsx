@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { InfoHint } from '../components/InfoHint'
+import { useConfirm } from '../components/Confirm'
 import { formatBRL, formatDayMonth } from '../lib/format'
-import { addAporte, getMeta, type Meta } from '../features/metas'
+import { addAporte, deleteAporte, getMeta, updateAporte, type Aporte, type Meta } from '../features/metas'
 
 function hojeIso() {
   const d = new Date()
@@ -11,10 +13,12 @@ function hojeIso() {
 
 export function MetaDetalhe() {
   const navigate = useNavigate()
+  const confirm = useConfirm()
   const { id } = useParams()
   const [meta, setMeta] = useState<Meta | null>(null)
   const [status, setStatus] = useState<'carregando' | 'ok' | 'erro'>('carregando')
   const [aporteAberto, setAporteAberto] = useState(false)
+  const [editandoId, setEditandoId] = useState<string | null>(null)
   const [valor, setValor] = useState('')
   const [data, setData] = useState(hojeIso())
   const [salvando, setSalvando] = useState(false)
@@ -33,19 +37,57 @@ export function MetaDetalhe() {
     carregar()
   }, [carregar])
 
+  function abrirNovo() {
+    setEditandoId(null)
+    setValor('')
+    setData(hojeIso())
+    setAporteAberto(true)
+  }
+
+  function abrirEdicao(a: Aporte) {
+    setEditandoId(a.id)
+    setValor(a.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 }))
+    setData(a.data.slice(0, 10))
+    setAporteAberto(true)
+  }
+
+  function fecharForm() {
+    setAporteAberto(false)
+    setEditandoId(null)
+  }
+
   async function registrar() {
     const valorNum = Number(valor.replace(/\./g, '').replace(',', '.')) || 0
     if (!id || valorNum <= 0) return
     setSalvando(true)
     try {
-      const atualizada = await addAporte(id, { valor: valorNum, data })
+      const atualizada = editandoId
+        ? await updateAporte(id, editandoId, { valor: valorNum, data })
+        : await addAporte(id, { valor: valorNum, data })
       setMeta(atualizada)
-      setValor('')
-      setAporteAberto(false)
+      fecharForm()
     } catch {
       /* mantém */
     } finally {
       setSalvando(false)
+    }
+  }
+
+  async function excluirAporte(a: Aporte) {
+    if (!id) return
+    const ok = await confirm({
+      title: 'Excluir aporte',
+      message: `Remover o aporte de ${formatBRL(a.valor)}?`,
+      confirmLabel: 'Excluir',
+      danger: true,
+    })
+    if (!ok) return
+    try {
+      const atualizada = await deleteAporte(id, a.id)
+      setMeta(atualizada)
+      if (editandoId === a.id) fecharForm()
+    } catch {
+      /* mantém */
     }
   }
 
@@ -84,11 +126,14 @@ export function MetaDetalhe() {
 
           <div className="section">
             {!aporteAberto ? (
-              <button className="btn btn--primary" onClick={() => setAporteAberto(true)}>
+              <button className="btn btn--primary" onClick={abrirNovo}>
                 <Icon name="plus" size={18} stroke={2.3} /> Registrar aporte
               </button>
             ) : (
               <div className="card card--pad" style={{ display: 'grid', gap: 10 }}>
+                <div className="field__label" style={{ fontWeight: 600 }}>
+                  {editandoId ? 'Editar aporte' : 'Novo aporte'}
+                </div>
                 <div className="field-row" style={{ margin: 0 }}>
                   <div className="field" style={{ margin: 0 }}>
                     <span className="field__label">Valor</span>
@@ -103,9 +148,9 @@ export function MetaDetalhe() {
                   </label>
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button className="btn btn--outline" onClick={() => setAporteAberto(false)}>Cancelar</button>
+                  <button className="btn btn--outline" onClick={fecharForm}>Cancelar</button>
                   <button className="btn btn--primary" onClick={registrar} disabled={salvando}>
-                    {salvando ? 'Salvando…' : 'Salvar aporte'}
+                    {salvando ? 'Salvando…' : editandoId ? 'Salvar alterações' : 'Salvar aporte'}
                   </button>
                 </div>
               </div>
@@ -113,19 +158,29 @@ export function MetaDetalhe() {
           </div>
 
           <div className="section">
-            <div className="section__title">Aportes</div>
+            <div className="section__title">
+              Aportes
+              <InfoHint text="Cada depósito que você registra para esta meta. Toque num aporte para editar o valor ou a data; use a lixeira para remover." />
+            </div>
             {meta.aportes.length === 0 ? (
               <div className="empty" style={{ padding: '24px' }}><p>Nenhum aporte ainda.</p></div>
             ) : (
               <div className="card card--pad">
                 <div className="rows">
                   {meta.aportes.map((a) => (
-                    <div className="row" key={a.id}>
+                    <div className="row" key={a.id} onClick={() => abrirEdicao(a)} style={{ cursor: 'pointer' }}>
                       <div className="row__body">
                         <div className="row__title">Aporte</div>
                         <div className="row__meta">{formatDayMonth(a.data)}</div>
                       </div>
                       <div className="row__value tnum money-pos">+ {formatBRL(a.valor)}</div>
+                      <button
+                        className="row-del"
+                        aria-label="Excluir aporte"
+                        onClick={(e) => { e.stopPropagation(); excluirAporte(a) }}
+                      >
+                        <Icon name="trash" size={16} />
+                      </button>
                     </div>
                   ))}
                 </div>

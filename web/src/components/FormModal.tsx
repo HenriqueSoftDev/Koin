@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom'
  * sobre o conteúdo esmaecido; no mobile ocupa a tela inteira (mesma sensação
  * da página cheia). Fechar (backdrop/Esc) volta para a tela anterior.
  */
-export function FormModal({ children }: { children: ReactNode }) {
+export function FormModal({ children, keepNav = false }: { children: ReactNode; keepNav?: boolean }) {
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export function FormModal({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className="form-modal"
+      className={`form-modal${keepNav ? ' form-modal--with-nav' : ''}`}
       role="dialog"
       aria-modal="true"
       onMouseDown={(e) => {

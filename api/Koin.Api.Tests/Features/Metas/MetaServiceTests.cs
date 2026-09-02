@@ -44,6 +44,49 @@ public class MetaServiceTests
     }
 
     [Fact]
+    public async Task UpdateAporteAsync_deve_alterar_valor_e_recalcular_o_aportado()
+    {
+        using var db = TestDb.Create();
+        var service = ServiceFor(db, UserA);
+        var meta = await service.CreateAsync(NovaMeta());
+        var comAporte = await service.AddAporteAsync(meta.Id, new CreateAporteRequest(2000m, new DateOnly(2026, 8, 5)));
+        var aporteId = comAporte.Aportes[0].Id;
+
+        var atualizada = await service.UpdateAporteAsync(meta.Id, aporteId, new CreateAporteRequest(2500m, new DateOnly(2026, 8, 10)));
+
+        Assert.Equal(2500m, atualizada.Aportado);
+        Assert.Equal(new DateOnly(2026, 8, 10), atualizada.Aportes[0].Data);
+    }
+
+    [Fact]
+    public async Task DeleteAporteAsync_deve_remover_e_recalcular_o_aportado()
+    {
+        using var db = TestDb.Create();
+        var service = ServiceFor(db, UserA);
+        var meta = await service.CreateAsync(NovaMeta());
+        await service.AddAporteAsync(meta.Id, new CreateAporteRequest(2000m, new DateOnly(2026, 8, 5)));
+        var comDois = await service.AddAporteAsync(meta.Id, new CreateAporteRequest(1500m, new DateOnly(2026, 9, 5)));
+        var alvo = comDois.Aportes.First(a => a.Valor == 1500m).Id;
+
+        var atualizada = await service.DeleteAporteAsync(meta.Id, alvo);
+
+        Assert.Equal(2000m, atualizada.Aportado);
+        Assert.Single(atualizada.Aportes);
+    }
+
+    [Fact]
+    public async Task UpdateAporteAsync_de_meta_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var meta = await ServiceFor(db, UserA).CreateAsync(NovaMeta());
+        var comAporte = await ServiceFor(db, UserA).AddAporteAsync(meta.Id, new CreateAporteRequest(2000m, new DateOnly(2026, 8, 5)));
+        var aporteId = comAporte.Aportes[0].Id;
+
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            ServiceFor(db, UserB).UpdateAporteAsync(meta.Id, aporteId, new CreateAporteRequest(1m, new DateOnly(2026, 8, 6))));
+    }
+
+    [Fact]
     public async Task ListAsync_deve_retornar_apenas_metas_do_usuario()
     {
         using var db = TestDb.Create();

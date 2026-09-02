@@ -57,6 +57,18 @@ export function addAporte(metaId: string, input: { valor: number; data: string }
   }).then((r) => parse<Meta>(r))
 }
 
+export function updateAporte(metaId: string, aporteId: string, input: { valor: number; data: string }): Promise<Meta> {
+  return apiFetch(`/metas/${metaId}/aportes/${aporteId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  }).then((r) => parse<Meta>(r))
+}
+
+export function deleteAporte(metaId: string, aporteId: string): Promise<Meta> {
+  return apiFetch(`/metas/${metaId}/aportes/${aporteId}`, { method: 'DELETE' }).then((r) => parse<Meta>(r))
+}
+
 export function deleteMeta(id: string): Promise<void> {
   return apiFetch(`/metas/${id}`, { method: 'DELETE' }).then((r) => {
     if (!r.ok && r.status !== 204) throw new Error(`Erro ${r.status}`)

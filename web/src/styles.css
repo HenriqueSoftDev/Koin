@@ -759,12 +759,8 @@
   background: var(--surface-2);
 }
 .infohint__pop {
-  position: absolute;
-  top: calc(100% + 7px);
-  left: 0;
-  z-index: 40;
-  width: max-content;
-  max-width: min(250px, 74vw);
+  position: fixed;
+  z-index: 200;
   padding: 10px 12px;
   border-radius: 11px;
   background: var(--ink);
@@ -807,6 +803,14 @@
 .form-modal .formpage {
   min-height: 100%;
   width: 100%;
+}
+
+/* Detalhes (cartão/meta): no mobile o modal não cobre a barra inferior, que
+   segue visível e navegável (renderizada pelo AppShell atrás). */
+@media (max-width: 959px) {
+  .form-modal.form-modal--with-nav {
+    bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Desktop: diálogo centralizado sobre o conteúdo esmaecido. */
@@ -973,7 +977,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  z-index: 80;
+  z-index: 300;
   animation: fade 0.12s ease;
 }
 .confirm-card {
