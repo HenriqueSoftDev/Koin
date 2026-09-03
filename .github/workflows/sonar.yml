@@ -9,6 +9,10 @@ on:
 jobs:
   analysis:
     runs-on: ubuntu-latest
+    # O scanner lê SONAR_TOKEN do ambiente; assim evitamos expandir o secret
+    # dentro de um bloco `run` (boa prática de segurança do GitHub Actions).
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,7 +43,6 @@ jobs:
           /k:"HenriqueSoftDev_Koin"
           /o:"henriquesoftdev"
           /d:sonar.host.url="https://sonarcloud.io"
-          /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
           /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
           /d:sonar.exclusions="web/**,**/Migrations/**,**/bin/**,**/obj/**"
           /d:sonar.coverage.exclusions="**/Migrations/**,**/Program.cs"
@@ -54,4 +57,4 @@ jobs:
             -p:CoverletOutput=coverage.opencover.xml
 
       - name: Sonar end
-        run: dotnet-sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+        run: dotnet-sonarscanner end

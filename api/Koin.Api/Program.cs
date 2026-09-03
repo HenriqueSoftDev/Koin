@@ -40,13 +40,20 @@ var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get
 // Padrão (regex) opcional para liberar deploys de preview da Vercel do projeto.
 // A trava principal continua sendo o JWT; o CORS é defesa em profundidade.
 var previewPattern = builder.Configuration["Cors:PreviewPattern"];
+// Regex compilada uma vez, com timeout, para não expor a verificação de origem
+// a um padrão custoso (ReDoS). O padrão vem da config, não do request.
+var previewRegex = string.IsNullOrWhiteSpace(previewPattern)
+    ? null
+    : new System.Text.RegularExpressions.Regex(
+        previewPattern,
+        System.Text.RegularExpressions.RegexOptions.Compiled,
+        TimeSpan.FromMilliseconds(200));
 const string CorsPolicy = "KoinFront";
 builder.Services.AddCors(options =>
     options.AddPolicy(CorsPolicy, policy =>
         policy.SetIsOriginAllowed(origin =>
                   allowedOrigins.Contains(origin) ||
-                  (!string.IsNullOrWhiteSpace(previewPattern) &&
-                   System.Text.RegularExpressions.Regex.IsMatch(origin, previewPattern)))
+                  (previewRegex?.IsMatch(origin) ?? false))
               .AllowAnyHeader()
               .AllowAnyMethod()));
 
