@@ -80,7 +80,6 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.x'
-          dotnet-quality: 'preview' # remover quando .NET 10 for GA
 
       - uses: actions/setup-java@v4 # o scanner do Sonar roda sobre a JVM
         with:
@@ -101,7 +100,7 @@ jobs:
         run: >
           dotnet-sonarscanner begin
           /k:"HenriqueSoftDev_Koin"
-          /o:"<ORG>"
+          /o:"henriquesoftdev"
           /d:sonar.host.url="https://sonarcloud.io"
           /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
           /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
@@ -112,7 +111,7 @@ jobs:
       - name: Build + testes com cobertura
         run: |
           dotnet build api/Koin.slnx -c Release
-          dotnet test api/Koin.Api.Tests/Koin.Api.Tests.csproj -c Release --no-build \
+          dotnet test api/Koin.Api.Tests/Koin.Api.Tests.csproj -c Release \
             -p:CollectCoverage=true \
             -p:CoverletOutputFormat=opencover \
             -p:CoverletOutput=coverage.opencover.xml
@@ -133,6 +132,7 @@ e some o "not computed".
 - `sonar.exclusions` tira do analisador o que não é código-fonte (dist, migrations, bin/obj).
 - `sonar.coverage.exclusions` tira da métrica de cobertura o que não faz sentido testar
   (Migrations, `Program.cs`, e o front enquanto não houver testes).
-- O project key acima (`HenriqueSoftDev_Koin`) é o padrão do SonarCloud; confirme o valor
-  exato em **Information** do projeto.
-- .NET 10 ainda em preview → `dotnet-quality: preview`. Quando virar GA, remova essa linha.
+- Project key: `HenriqueSoftDev_Koin` · Organization: `henriquesoftdev` (confirmados em
+  **Information** do projeto).
+- `dotnet test` roda **sem** `--no-build`: o `coverlet.msbuild` instrumenta a cobertura
+  durante o build do projeto de testes.

@@ -22,6 +22,11 @@ web/dev-dist/
 web/.env
 web/.env.production
 
+# ---------- Cobertura de testes (gerada na CI do Sonar) ----------
+coverage.opencover.xml
+*.opencover.xml
+web/coverage/
+
 # ---------- Sistema / editor ----------
 .DS_Store
 Thumbs.db

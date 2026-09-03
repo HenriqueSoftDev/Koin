@@ -67,6 +67,9 @@ export function CartaoDetalhe() {
     setMes(d.getMonth() + 1)
   }
 
+  // Só compras com parcela faltando — as completas somem da lista.
+  const comprasPendentes = compras.filter((c) => !c.completa)
+
   return (
     <div className="formpage" style={{ paddingBottom: 24 }}>
       <div className="topbar">
@@ -143,47 +146,46 @@ export function CartaoDetalhe() {
         )}
       </div>
 
-      {compras.length > 0 && (
+      {comprasPendentes.length > 0 && (
         <div className="section" style={{ paddingTop: 0 }}>
           <div className="section__title">
-            Compras parceladas
-            <InfoHint text="Compras deste cartão divididas em parcelas. Se você excluiu uma parcela por engano, use “Recompor” para recriar as que estão faltando, com a data e o valor corretos." />
+            Parcelas a recompor
+            <InfoHint text="Compras parceladas deste cartão que estão com alguma parcela faltando (ex.: excluída por engano). Toque em “Recompor” para recriar as que faltam, com a data e o valor corretos. Compras completas não aparecem aqui." />
           </div>
           <div className="card card--pad">
             <div className="rows">
-              {compras.map((c) => (
+              {comprasPendentes.map((c) => (
                 <div className="row" key={c.compraId}>
                   {c.categoria && <CategoryIcon icon={c.categoria.icon} cor={c.categoria.cor} small />}
                   <div className="row__body">
                     <div className="row__title">{c.descricao}</div>
                     <div className="row__meta">
                       {c.parcelasPresentes}/{c.parcelaTotal} parcelas · {formatBRL(c.valorParcela)}/mês
-                      {!c.completa && (
-                        <span className="pill pill--warn" style={{ padding: '1px 7px' }}>
-                          faltam {c.faltantes.length}
-                        </span>
-                      )}
+                      <span className="pill pill--warn" style={{ padding: '1px 7px' }}>
+                        faltam {c.faltantes.length}
+                      </span>
                     </div>
                   </div>
-                  {c.completa ? (
-                    <span className="pill pill--pos" style={{ padding: '2px 8px' }}>
-                      <Icon name="check" size={12} stroke={2.6} /> completa
-                    </span>
-                  ) : (
-                    <button
-                      className="btn btn--outline"
-                      style={{ width: 'auto', padding: '8px 12px', flex: 'none' }}
-                      onClick={() => recompor(c.compraId)}
-                      disabled={recompondo === c.compraId}
-                    >
-                      {recompondo === c.compraId ? 'Recompondo…' : 'Recompor'}
-                    </button>
-                  )}
+                  <button
+                    className="btn btn--outline"
+                    style={{ width: 'auto', padding: '8px 12px', flex: 'none' }}
+                    onClick={() => recompor(c.compraId)}
+                    disabled={recompondo === c.compraId}
+                  >
+                    {recompondo === c.compraId ? 'Recompondo…' : 'Recompor'}
+                  </button>
                 </div>
               ))}
             </div>
-            {aviso && <div className="page__sub" style={{ margin: '10px 2px 0' }}>{aviso}</div>}
           </div>
+        </div>
+      )}
+
+      {aviso && (
+        <div className="section" style={{ paddingTop: 0 }}>
+          <span className="pill pill--pos" style={{ padding: '4px 10px' }}>
+            <Icon name="check" size={13} stroke={2.6} /> {aviso}
+          </span>
         </div>
       )}
     </div>
