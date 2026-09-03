@@ -149,4 +149,74 @@ public class CartaoServiceTests
 
         await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).RecomporCompraAsync(cartaoB.Id, compraId));
     }
+
+    // --- CRUD ---
+
+    [Fact]
+    public async Task CreateAsync_deve_persistir_o_cartao_e_aparar_espacos()
+    {
+        using var db = TestDb.Create();
+        var criado = await ServiceFor(db, UserA).CreateAsync(
+            new CreateCartaoRequest("  Nubank  ", " #7c5ce0 ", 7100m, 29, 6));
+
+        Assert.Equal("Nubank", criado.Nome);
+        Assert.Equal("#7c5ce0", criado.Cor);
+        Assert.Equal(7100m, criado.Limite);
+        Assert.Equal(29, criado.DiaFechamento);
+        Assert.Equal(UserA, Assert.Single(db.Cartoes).UserId);
+    }
+
+    [Fact]
+    public async Task GetAsync_deve_retornar_o_cartao_do_usuario()
+    {
+        using var db = TestDb.Create();
+        var cartao = SeedCartao(db, UserA);
+
+        var achado = await ServiceFor(db, UserA).GetAsync(cartao.Id);
+
+        Assert.Equal(cartao.Nome, achado.Nome);
+    }
+
+    [Fact]
+    public async Task GetAsync_de_cartao_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var deB = SeedCartao(db, UserB);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).GetAsync(deB.Id));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_deve_alterar_os_campos_do_cartao()
+    {
+        using var db = TestDb.Create();
+        var cartao = SeedCartao(db, UserA);
+
+        var atualizado = await ServiceFor(db, UserA).UpdateAsync(cartao.Id,
+            new UpdateCartaoRequest("Nubank Ultravioleta", "#4f5bd5", 12000m, 2, 8));
+
+        Assert.Equal("Nubank Ultravioleta", atualizado.Nome);
+        Assert.Equal(12000m, atualizado.Limite);
+        Assert.Equal(2, atualizado.DiaFechamento);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_deve_remover_o_cartao()
+    {
+        using var db = TestDb.Create();
+        var cartao = SeedCartao(db, UserA);
+
+        await ServiceFor(db, UserA).DeleteAsync(cartao.Id);
+
+        Assert.Empty(db.Cartoes);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_de_cartao_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var deB = SeedCartao(db, UserB);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).DeleteAsync(deB.Id));
+    }
 }

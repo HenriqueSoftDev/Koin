@@ -123,4 +123,33 @@ public class CategoriaServiceTests
         using var db = TestDb.Create();
         await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).DeleteAsync(Guid.NewGuid()));
     }
+
+    [Fact]
+    public async Task GetAsync_deve_retornar_a_categoria_do_usuario()
+    {
+        using var db = TestDb.Create();
+        var cat = new Categoria { UserId = UserA, Nome = "Lazer", Cor = "#1", Icon = "ticket", Tipo = TipoCategoria.Despesa };
+        db.Categorias.Add(cat);
+        await db.SaveChangesAsync();
+
+        var achada = await ServiceFor(db, UserA).GetAsync(cat.Id);
+
+        Assert.Equal("Lazer", achada.Nome);
+    }
+
+    [Fact]
+    public async Task SeedDefaultsAsync_deve_criar_as_padrao_e_ser_idempotente()
+    {
+        using var db = TestDb.Create();
+        var service = ServiceFor(db, UserA);
+
+        var primeira = await service.SeedDefaultsAsync();
+        Assert.NotEmpty(primeira);
+        var qtd = db.Categorias.Count();
+
+        var segunda = await service.SeedDefaultsAsync(); // não duplica
+
+        Assert.Equal(qtd, db.Categorias.Count());
+        Assert.Equal(primeira.Count, segunda.Count);
+    }
 }

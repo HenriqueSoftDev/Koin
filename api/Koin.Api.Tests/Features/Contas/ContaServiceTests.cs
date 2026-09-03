@@ -67,4 +67,71 @@ public class ContaServiceTests
 
         Assert.Single(await ServiceFor(db, UserA).ListAsync());
     }
+
+    [Fact]
+    public async Task CreateAsync_deve_persistir_a_conta_e_aparar_espacos()
+    {
+        using var db = TestDb.Create();
+        var criada = await ServiceFor(db, UserA).CreateAsync(
+            new CreateContaRequest("  Nubank  ", TipoConta.Corrente, " #7c5ce0 ", 1500m));
+
+        Assert.Equal("Nubank", criada.Nome);
+        Assert.Equal("#7c5ce0", criada.Cor);
+        Assert.Equal(1500m, criada.Saldo);
+        Assert.Equal(UserA, Assert.Single(db.Contas).UserId);
+    }
+
+    [Fact]
+    public async Task GetAsync_deve_retornar_a_conta_do_usuario()
+    {
+        using var db = TestDb.Create();
+        var conta = Seed(db, UserA, "Rico", 300);
+
+        var achada = await ServiceFor(db, UserA).GetAsync(conta.Id);
+
+        Assert.Equal("Rico", achada.Nome);
+    }
+
+    [Fact]
+    public async Task GetAsync_de_conta_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var deB = Seed(db, UserB, "Secreta", 300);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).GetAsync(deB.Id));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_deve_alterar_os_campos_da_conta()
+    {
+        using var db = TestDb.Create();
+        var conta = Seed(db, UserA, "Nubank", 100);
+
+        var atualizada = await ServiceFor(db, UserA).UpdateAsync(conta.Id,
+            new UpdateContaRequest("Nu Invest", TipoConta.Corretora, "#12a4a4", 999m));
+
+        Assert.Equal("Nu Invest", atualizada.Nome);
+        Assert.Equal(TipoConta.Corretora, atualizada.Tipo);
+        Assert.Equal(999m, atualizada.Saldo);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_deve_remover_a_conta()
+    {
+        using var db = TestDb.Create();
+        var conta = Seed(db, UserA, "Nubank", 100);
+
+        await ServiceFor(db, UserA).DeleteAsync(conta.Id);
+
+        Assert.Empty(db.Contas);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_de_conta_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var deB = Seed(db, UserB, "Secreta", 100);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).DeleteAsync(deB.Id));
+    }
 }

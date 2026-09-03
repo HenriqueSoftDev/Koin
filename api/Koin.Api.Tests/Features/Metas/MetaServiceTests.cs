@@ -96,4 +96,41 @@ public class MetaServiceTests
 
         Assert.Single(await ServiceFor(db, UserA).ListAsync());
     }
+
+    [Fact]
+    public async Task UpdateAsync_deve_alterar_os_campos_da_meta()
+    {
+        using var db = TestDb.Create();
+        var service = ServiceFor(db, UserA);
+        var meta = await service.CreateAsync(NovaMeta());
+
+        var atualizada = await service.UpdateAsync(meta.Id,
+            new UpdateMetaRequest("Reserva de emergência", "var(--c-blue)", "target", 30000m, new DateOnly(2028, 6, 1)));
+
+        Assert.Equal("Reserva de emergência", atualizada.Objetivo);
+        Assert.Equal("target", atualizada.Icon);
+        Assert.Equal(30000m, atualizada.ValorTotal);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_deve_remover_a_meta()
+    {
+        using var db = TestDb.Create();
+        var service = ServiceFor(db, UserA);
+        var meta = await service.CreateAsync(NovaMeta());
+
+        await service.DeleteAsync(meta.Id);
+
+        Assert.Empty(db.Metas);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_de_meta_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var meta = await ServiceFor(db, UserA).CreateAsync(NovaMeta());
+
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            ServiceFor(db, UserB).UpdateAsync(meta.Id, new UpdateMetaRequest("x", "#1", "wallet", 1m, new DateOnly(2028, 1, 1))));
+    }
 }

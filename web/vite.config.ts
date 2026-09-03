@@ -9,19 +9,20 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Gera os ícones (192, 512, maskable, apple-touch, favicon) a partir do SVG
+      // da marca, em tempo de build — sem PNGs versionados no repo.
+      pwaAssets: {
+        image: 'public/favicon.svg',
+      },
       manifest: {
         name: 'Koin — Controle financeiro',
         short_name: 'Koin',
         description: 'Controle financeiro pessoal',
-        theme_color: '#0E7C61',
-        background_color: '#0D1512',
+        theme_color: '#0e9e74',
+        background_color: '#0e1311',
         display: 'standalone',
         start_url: '/',
-        icons: [
-          // Substituir por ícones reais (192x192 e 512x512) na pasta public/ depois.
-          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
-        ],
+        lang: 'pt-BR',
       },
     }),
   ],

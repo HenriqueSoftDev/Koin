@@ -41,8 +41,8 @@ jobs:
           /d:sonar.host.url="https://sonarcloud.io"
           /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
           /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
-          /d:sonar.exclusions="web/dist/**,**/Migrations/**,**/bin/**,**/obj/**"
-          /d:sonar.coverage.exclusions="**/Migrations/**,**/Program.cs,web/**"
+          /d:sonar.exclusions="web/**,**/Migrations/**,**/bin/**,**/obj/**"
+          /d:sonar.coverage.exclusions="**/Migrations/**,**/Program.cs"
         # /d:sonar.javascript.lcov.reportPaths="web/coverage/lcov.info"  # habilite com testes no front
 
       - name: Build + testes com cobertura

@@ -174,4 +174,66 @@ public class LancamentoServiceTests
 
         await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).CreateAsync(req));
     }
+
+    // --- GetById / Update / Delete ---
+
+    [Fact]
+    public async Task GetByIdAsync_deve_retornar_o_lancamento_do_usuario()
+    {
+        using var db = TestDb.Create();
+        var service = ServiceFor(db, UserA);
+        var criado = await service.CreateAsync(SaidaVariavel());
+
+        var achado = await service.GetByIdAsync(criado.Id);
+
+        Assert.Equal(criado.Id, achado.Id);
+        Assert.Equal("Compras", achado.Descricao);
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_inexistente_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).GetByIdAsync(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_deve_alterar_valor_descricao_e_categoria()
+    {
+        using var db = TestDb.Create();
+        var cat = SeedCategoria(db, UserA);
+        var service = ServiceFor(db, UserA);
+        var criado = await service.CreateAsync(SaidaVariavel());
+
+        var atualizado = await service.UpdateAsync(criado.Id,
+            new UpdateLancamentoRequest(new DateOnly(2026, 8, 15), "Mercado do mês", 200m,
+                ClasseSaida.Variavel, FormaPagamento.Debito, cat.Id));
+
+        Assert.Equal(200m, atualizado.Valor);
+        Assert.Equal("Mercado do mês", atualizado.Descricao);
+        Assert.Equal(cat.Id, atualizado.Categoria!.Id);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_deve_remover_o_lancamento()
+    {
+        using var db = TestDb.Create();
+        var service = ServiceFor(db, UserA);
+        var criado = await service.CreateAsync(SaidaVariavel());
+
+        await service.DeleteAsync(criado.Id);
+
+        Assert.Empty(db.Lancamentos);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_de_lancamento_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var criado = await ServiceFor(db, UserA).CreateAsync(SaidaVariavel());
+
+        await Assert.ThrowsAsync<NotFoundException>(() =>
+            ServiceFor(db, UserB).UpdateAsync(criado.Id,
+                new UpdateLancamentoRequest(new DateOnly(2026, 8, 15), "x", 1m, null, null, null)));
+    }
 }

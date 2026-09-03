@@ -27,4 +27,9 @@
     <ProjectReference Include="..\Koin.Api\Koin.Api.csproj" />
   </ItemGroup>
 
+  <!-- Necessário para testar componentes web (GlobalExceptionHandler, CurrentUser). -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
 </Project>
