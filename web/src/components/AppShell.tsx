@@ -17,6 +17,7 @@ const desktopNav: { to: string; label: string; icon: IconName; end?: boolean }[]
   { to: '/cartoes', label: 'Cartões', icon: 'card' },
   { to: '/patrimonio', label: 'Patrimônio', icon: 'wallet' },
   { to: '/metas', label: 'Metas', icon: 'target' },
+  { to: '/assinaturas', label: 'Assinaturas', icon: 'repeat' },
   { to: '/categorias', label: 'Categorias', icon: 'tag' },
   { to: '/panorama', label: 'Panorama', icon: 'chart' },
 ]
