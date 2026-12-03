@@ -95,6 +95,7 @@ builder.Services.AddScoped<Koin.Api.Features.Cartoes.ICartaoService, Koin.Api.Fe
 builder.Services.AddScoped<Koin.Api.Features.Contas.IContaService, Koin.Api.Features.Contas.ContaService>();
 builder.Services.AddScoped<Koin.Api.Features.Metas.IMetaService, Koin.Api.Features.Metas.MetaService>();
 builder.Services.AddScoped<Koin.Api.Features.Panorama.IPanoramaService, Koin.Api.Features.Panorama.PanoramaService>();
+builder.Services.AddScoped<Koin.Api.Features.Assinaturas.IAssinaturaService, Koin.Api.Features.Assinaturas.AssinaturaService>();
 
 // --- Tratamento global de erros (ProblemDetails / RFC 7807) ---
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

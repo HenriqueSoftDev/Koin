@@ -21,6 +21,7 @@ import { NovaMeta } from './pages/NovaMeta'
 import { Categorias } from './pages/Categorias'
 import { NovaCategoria } from './pages/NovaCategoria'
 import { Panorama } from './pages/Panorama'
+import { Assinaturas } from './pages/Assinaturas'
 import { Mais } from './pages/Mais'
 import { Configuracoes } from './pages/Configuracoes'
 
@@ -102,6 +103,7 @@ export default function App() {
           <Route path="/metas" element={<Metas />} />
           <Route path="/categorias" element={<Categorias />} />
           <Route path="/panorama" element={<Panorama />} />
+          <Route path="/assinaturas" element={<Assinaturas />} />
           <Route path="/config" element={<Configuracoes />} />
         </Route>
       </Routes>

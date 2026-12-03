@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { Icon, type IconName } from '../components/Icon'
 
 const itens: { to: string; label: string; icon: IconName; desc: string }[] = [
+  { to: '/assinaturas', label: 'Assinaturas', icon: 'repeat', desc: 'Recorrências do cartão' },
   { to: '/metas', label: 'Metas', icon: 'target', desc: 'Objetivos e aportes' },
   { to: '/categorias', label: 'Categorias', icon: 'tag', desc: 'Organize seus gastos' },
   { to: '/panorama', label: 'Panorama anual', icon: 'chart', desc: 'Consolidação do ano' },
