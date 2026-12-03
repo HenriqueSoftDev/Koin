@@ -107,7 +107,7 @@ public class CartaoService : ICartaoService
             .Where(l => l.UserId == _currentUser.Id && l.CartaoId == cartaoId && l.Data.Year == ano && l.Data.Month == mes)
             .OrderBy(l => l.Data)
             .Select(l => new FaturaItem(
-                l.Id, l.Data, l.Descricao, l.Valor, l.ParcelaAtual, l.ParcelaTotal,
+                l.Id, l.Data, l.Descricao, l.Valor, l.ParcelaAtual, l.ParcelaTotal, l.Recorrente,
                 l.Categoria == null ? null : new CategoriaResumo(l.Categoria.Id, l.Categoria.Nome, l.Categoria.Cor, l.Categoria.Icon)))
             .ToListAsync(ct);
 

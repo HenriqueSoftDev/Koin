@@ -19,6 +19,7 @@ export interface FaturaItem {
   valor: number
   parcelaAtual: number | null
   parcelaTotal: number | null
+  recorrente: boolean
   categoria: CategoriaResumo | null
 }
 

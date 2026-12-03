@@ -136,6 +136,9 @@ export function CartaoDetalhe() {
                           {it.parcelaAtual}/{it.parcelaTotal}
                         </span>
                       )}
+                      {it.recorrente && (
+                        <span className="pill pill--muted" style={{ padding: '1px 7px' }}>assinatura</span>
+                      )}
                     </div>
                   </div>
                   <div className="row__value tnum">{formatBRL(it.valor)}</div>

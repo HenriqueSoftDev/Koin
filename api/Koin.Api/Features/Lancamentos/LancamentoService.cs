@@ -56,11 +56,14 @@ public class LancamentoService : ILancamentoService
     {
         var categoria = await ResolveCategoriaAsync(request.CategoriaId, ct);
 
-        // Três casos: compra no cartão (materializa parcelas nas faturas), recorrente
-        // (materializa 12 meses) ou lançamento único.
+        // Casos: no cartão pode ser assinatura (recorrência mensal com valor cheio na
+        // fatura) ou compra parcelada (divide o total em N parcelas); fora do cartão,
+        // recorrente (materializa 12 meses) ou lançamento único.
         Lancamento? primeiro;
         if (request.Tipo == TipoLancamento.Saida && request.Classe == ClasseSaida.Cartao)
-            primeiro = await AddCompraCartaoAsync(request, categoria, ct);
+            primeiro = request.Recorrente
+                ? await AddAssinaturaCartaoAsync(request, categoria, ct)
+                : await AddCompraCartaoAsync(request, categoria, ct);
         else if (request.Recorrente)
             primeiro = AddSerieRecorrente(request, categoria);
         else
@@ -113,6 +116,42 @@ public class LancamentoService : ILancamentoService
                 CompraId = compraId,
                 ParcelaAtual = i + 1,
                 ParcelaTotal = n,
+            };
+            _db.Lancamentos.Add(l);
+            primeiro ??= l;
+        }
+        return primeiro!;
+    }
+
+    /// <summary>
+    /// Assinatura no cartão (Netflix, TotalPass…): recorrência mensal que cai na
+    /// fatura. Diferente da compra parcelada, cada mês recebe o VALOR CHEIO (não
+    /// divide), agrupado por RecorrenciaId e sem número de parcela.
+    /// </summary>
+    private async Task<Lancamento> AddAssinaturaCartaoAsync(CreateLancamentoRequest request, Categoria? categoria, CancellationToken ct)
+    {
+        var cartao = await _db.Cartoes.AsNoTracking().FirstOrDefaultAsync(c => c.Id == request.CartaoId && c.UserId == _currentUser.Id, ct)
+                     ?? throw new NotFoundException("Cartão", request.CartaoId ?? Guid.Empty);
+
+        var recorrenciaId = Guid.NewGuid();
+        Lancamento? primeiro = null;
+        for (var i = 0; i < HorizonteRecorrencia; i++)
+        {
+            var l = new Lancamento
+            {
+                UserId = _currentUser.Id,
+                Data = Faturas.DataParcela(request.Data, cartao.DiaFechamento, i), // competência de cada mês
+                Descricao = request.Descricao.Trim(),
+                Valor = request.Valor, // valor cheio todo mês
+                Tipo = TipoLancamento.Saida,
+                Classe = ClasseSaida.Cartao,
+                FormaPagamento = FormaPagamento.Cartao,
+                Pago = false,
+                CategoriaId = categoria?.Id,
+                CartaoId = cartao.Id,
+                Recorrente = true,
+                RecorrenciaId = recorrenciaId,
+                // sem ParcelaAtual/ParcelaTotal — não é parcelamento
             };
             _db.Lancamentos.Add(l);
             primeiro ??= l;

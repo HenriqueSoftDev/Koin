@@ -162,6 +162,31 @@ public class LancamentoServiceTests
     }
 
     [Fact]
+    public async Task CreateAsync_assinatura_no_cartao_deve_materializar_12_meses_com_valor_cheio()
+    {
+        using var db = TestDb.Create();
+        var cartao = new Cartao { UserId = UserA, Nome = "Nubank", Cor = "#7c5ce0", Limite = 7100, DiaFechamento = 28, DiaVencimento = 5 };
+        db.Cartoes.Add(cartao);
+        await db.SaveChangesAsync();
+
+        // Assinatura: classe cartão + recorrente, sem parcelas.
+        var req = new CreateLancamentoRequest(new DateOnly(2026, 8, 15), "Netflix", 30m, TipoLancamento.Saida,
+            ClasseSaida.Cartao, null, Pago: false, null, Recorrente: true, CartaoId: cartao.Id, Parcelas: null);
+
+        await ServiceFor(db, UserA).CreateAsync(req);
+
+        var serie = db.Lancamentos.Where(l => l.CartaoId == cartao.Id).OrderBy(l => l.Data).ToList();
+        Assert.Equal(12, serie.Count);
+        Assert.All(serie, l => Assert.Equal(30m, l.Valor));            // valor cheio todo mês (não divide)
+        Assert.Equal(360m, serie.Sum(l => l.Valor));                  // 12 × 30
+        Assert.Single(serie.Select(l => l.RecorrenciaId).Distinct()); // uma única recorrência
+        Assert.All(serie, l => Assert.Null(l.ParcelaTotal));          // não é parcelamento
+        Assert.All(serie, l => Assert.Equal(ClasseSaida.Cartao, l.Classe));
+        Assert.Equal(new DateOnly(2026, 8, 15), serie[0].Data);        // 1ª competência (dia 15 <= fechamento 28 → ago)
+        Assert.Equal(new DateOnly(2027, 7, 15), serie[11].Data);       // 12º mês
+    }
+
+    [Fact]
     public async Task CreateAsync_cartao_de_outro_usuario_deve_lancar_NotFound()
     {
         using var db = TestDb.Create();

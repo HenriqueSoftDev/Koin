@@ -48,6 +48,7 @@ public record FaturaItem(
     decimal Valor,
     int? ParcelaAtual,
     int? ParcelaTotal,
+    bool Recorrente,
     CategoriaResumo? Categoria);
 
 public record FaturaResponse(int Ano, int Mes, decimal Total, IReadOnlyList<FaturaItem> Itens);

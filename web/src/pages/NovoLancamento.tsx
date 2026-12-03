@@ -38,6 +38,7 @@ export function NovoLancamento() {
   const [recorrente, setRecorrente] = useState(false)
   const [parcelas, setParcelas] = useState('1')
   const [cartaoId, setCartaoId] = useState('')
+  const [modoCartao, setModoCartao] = useState<'parcelada' | 'assinatura'>('parcelada')
 
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [cartoes, setCartoes] = useState<Cartao[]>([])
@@ -70,6 +71,7 @@ export function NovoLancamento() {
     try {
       const saida = tipo === 'saida'
       const cartao = saida && classe === 'cartao'
+      const assinatura = cartao && modoCartao === 'assinatura'
       await createLancamento({
         data,
         descricao: descricao.trim(),
@@ -85,9 +87,10 @@ export function NovoLancamento() {
               : null,
         pago: !saida ? true : classe === 'fixo' ? pago : true,
         categoriaId: categoriaId || null,
-        recorrente: !saida || classe === 'fixo' ? recorrente : false,
+        // recorrente: entrada/despesa fixa pelo toggle; no cartão, quando é assinatura.
+        recorrente: !saida ? recorrente : classe === 'fixo' ? recorrente : assinatura,
         cartaoId: cartao ? cartaoId : null,
-        parcelas: cartao ? Number(parcelas) : null,
+        parcelas: cartao && !assinatura ? Number(parcelas) : null,
       })
       navigate(-1)
     } catch (e) {
@@ -206,32 +209,70 @@ export function NovoLancamento() {
               <>
                 {cartoes.length === 0 ? (
                   <div className="card card--pad" style={{ background: 'var(--surface-3)', fontSize: 13, color: 'var(--ink-2)' }}>
-                    Nenhum cartão cadastrado. Cadastre um em <b>Cartões</b> para lançar compras parceladas.
+                    Nenhum cartão cadastrado. Cadastre um em <b>Cartões</b> para lançar compras e assinaturas.
                   </div>
                 ) : (
-                  <div className="field-row">
-                    <label className="field">
-                      <span className="field__label">Cartão</span>
-                      <select className="select" value={cartaoId} onChange={(e) => setCartaoId(e.target.value)}>
-                        <option value="">Selecione</option>
-                        {cartoes.map((c) => (
-                          <option key={c.id} value={c.id}>{c.nome}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="field">
-                      <span className="field__label">Parcelas</span>
-                      <select className="select" value={parcelas} onChange={(e) => setParcelas(e.target.value)}>
-                        {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
-                          <option key={n} value={n}>{n}x</option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
+                  <>
+                    <div className="field">
+                      <span className="field__label">Tipo da compra</span>
+                      <div className="segmented">
+                        <button
+                          className={`segmented__btn${modoCartao === 'parcelada' ? ' is-active' : ''}`}
+                          onClick={() => setModoCartao('parcelada')}
+                        >
+                          À vista / parcelada
+                        </button>
+                        <button
+                          className={`segmented__btn${modoCartao === 'assinatura' ? ' is-active' : ''}`}
+                          onClick={() => setModoCartao('assinatura')}
+                        >
+                          Assinatura
+                        </button>
+                      </div>
+                    </div>
+
+                    {modoCartao === 'parcelada' ? (
+                      <div className="field-row">
+                        <label className="field">
+                          <span className="field__label">Cartão</span>
+                          <select className="select" value={cartaoId} onChange={(e) => setCartaoId(e.target.value)}>
+                            <option value="">Selecione</option>
+                            {cartoes.map((c) => (
+                              <option key={c.id} value={c.id}>{c.nome}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="field">
+                          <span className="field__label">Parcelas</span>
+                          <select className="select" value={parcelas} onChange={(e) => setParcelas(e.target.value)}>
+                            {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                              <option key={n} value={n}>{n}x</option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                    ) : (
+                      <label className="field">
+                        <span className="field__label">Cartão</span>
+                        <select className="select" value={cartaoId} onChange={(e) => setCartaoId(e.target.value)}>
+                          <option value="">Selecione</option>
+                          {cartoes.map((c) => (
+                            <option key={c.id} value={c.id}>{c.nome}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                  </>
                 )}
-                {Number(parcelas) > 1 && valorNum > 0 && (
+
+                {modoCartao === 'parcelada' && Number(parcelas) > 1 && valorNum > 0 && (
                   <p className="page__sub" style={{ margin: '0 2px 8px' }}>
                     {parcelas}x de {formatBRL(valorNum / Number(parcelas))} — distribuídas nas próximas faturas.
+                  </p>
+                )}
+                {modoCartao === 'assinatura' && valorNum > 0 && (
+                  <p className="page__sub" style={{ margin: '0 2px 8px' }}>
+                    {formatBRL(valorNum)}/mês nos próximos 12 meses — entra na fatura de cada mês com o valor cheio.
                   </p>
                 )}
               </>
