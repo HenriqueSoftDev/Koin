@@ -54,7 +54,7 @@ public class AssinaturaService : IAssinaturaService
                     g.Key,
                     ultima.Descricao,
                     ultima.Valor, // valor atual (reflete o último reajuste)
-                    ultima.CartaoId!.Value,
+                    ultima.CartaoId.Value, // já checado via TryGetValue acima
                     cartao?.Nome ?? "—",
                     cartao?.Cor ?? "#64748b",
                     cat == null ? null : new CategoriaResumo(cat.Id, cat.Nome, cat.Cor, cat.Icon),

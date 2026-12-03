@@ -88,7 +88,7 @@ public class AssinaturaServiceTests
         var cartao = SeedCartao(db, UserA);
         var recId = SeedAssinatura(db, UserA, cartao.Id, CompAtual.AddMonths(-2), meses: 12, valor: 30m);
 
-        await ServiceFor(db, UserA).ReajustarAsync(recId, new ReajustarAssinaturaRequest(40m, CompAtual));
+        await ServiceFor(db, UserA).ReajustarAsync(recId, new ReajustarAssinaturaRequest { Valor = 40m, APartirDe = CompAtual });
 
         var serie = db.Lancamentos.Where(l => l.RecorrenciaId == recId).ToList();
         Assert.Equal(10, serie.Count(l => l.Valor == 40m)); // da competência atual em diante

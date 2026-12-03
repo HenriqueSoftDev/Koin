@@ -21,8 +21,15 @@ public record AssinaturaResponse(
     int OcorrenciasRestantes,
     bool Expirada);
 
-/// <summary>Reajuste de preço: aplica o novo valor a partir de uma competência.</summary>
-public record ReajustarAssinaturaRequest(
+/// <summary>
+/// Reajuste de preço: aplica o novo valor a partir de uma competência. Campos
+/// <c>required</c> para que a desserialização rejeite um corpo incompleto
+/// (evita, por ex., um <c>APartirDe</c> ausente virar 01/0001 e afetar tudo).
+/// </summary>
+public record ReajustarAssinaturaRequest
+{
     [Range(typeof(decimal), "0.01", "1000000000", ErrorMessage = "O valor deve ser maior que zero.")]
-    decimal Valor,
-    DateOnly APartirDe);
+    public required decimal Valor { get; init; }
+
+    public required DateOnly APartirDe { get; init; }
+}
