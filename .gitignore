@@ -27,6 +27,11 @@ coverage.opencover.xml
 *.opencover.xml
 web/coverage/
 
+# ---------- Documentos internos / não publicar ----------
+# Rascunho da auditoria de segurança: mapa do que ainda está aberto.
+# Não vai para o repo público enquanto as correções não estiverem feitas.
+SECURITY-AUDIT.md
+
 # ---------- Sistema / editor ----------
 .DS_Store
 Thumbs.db
