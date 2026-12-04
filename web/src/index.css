@@ -172,6 +172,14 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
+/* ocultar valores (privacidade): borra todos os valores monetários (.tnum) */
+:root[data-ocultar='on'] .tnum {
+  filter: blur(7px);
+  -webkit-user-select: none;
+  user-select: none;
+  transition: filter 0.12s;
+}
+
 /* utilidades de valor monetário */
 .money-pos {
   color: var(--pos);

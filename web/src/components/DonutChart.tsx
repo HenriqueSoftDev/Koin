@@ -44,7 +44,7 @@ export function DonutChart({
             <span style={{ fontSize: 11.5, color: 'var(--ink-2)', fontWeight: 500 }}>{centerLabel}</span>
           )}
           {centerValue && (
-            <span style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.02em' }}>{centerValue}</span>
+            <span className="tnum" style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.02em' }}>{centerValue}</span>
           )}
         </div>
       )}

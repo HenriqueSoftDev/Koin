@@ -18,6 +18,7 @@ export function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null)
   const [cartoes, setCartoes] = useState<Cartao[]>([])
   const [status, setStatus] = useState<'carregando' | 'ok' | 'erro'>('carregando')
+  const [grupo, setGrupo] = useState<'categoria' | 'forma'>('categoria')
 
   const carregar = useCallback(() => {
     setStatus('carregando')
@@ -52,10 +53,19 @@ export function Dashboard() {
     }
   }
 
-  const totalGastosCat = data?.porCategoria.reduce((s, c) => s + c.total, 0) ?? 0
   const maxForma = Math.max(...(data?.porForma.map((f) => f.total) ?? [0]), 1)
   const fixosPagos = data?.fixos.filter((f) => f.pago).length ?? 0
   const semMovimento = status === 'ok' && data && data.receitas === 0 && data.gastos === 0
+
+  // Rosca de gastos: alterna entre agrupar por categoria ou por forma de pagamento.
+  const formaCores: Record<string, string> = {
+    Pix: 'var(--c-teal)', Debito: 'var(--c-blue)', Dinheiro: 'var(--c-green)', Cartao: 'var(--c-purple)',
+  }
+  const donutData =
+    grupo === 'categoria'
+      ? (data?.porCategoria ?? []).map((c) => ({ nome: c.nome, cor: c.cor, total: c.total }))
+      : (data?.porForma ?? []).map((f) => ({ nome: formaLabel[f.forma], cor: formaCores[f.forma] ?? 'var(--c-slate)', total: f.total }))
+  const totalDonut = donutData.reduce((s, d) => s + d.total, 0)
 
   return (
     <>
@@ -88,22 +98,23 @@ export function Dashboard() {
 
       {status === 'ok' && data && (
         <>
-          <div className="hero">
-            <div className="hero__label">Saldo do mês</div>
-            <div className="hero__value tnum">{formatBRL(data.saldo)}</div>
-            <div className="hero__row">
-              <div>
-                <span>Receitas</span>
-                <b className="tnum">{formatBRL(data.receitas)}</b>
-              </div>
-              <div>
-                <span>Gastos</span>
-                <b className="tnum">{formatBRL(data.gastos)}</b>
-              </div>
-              <div>
-                <span>Fatura cartão</span>
-                <b className="tnum">{formatBRL(data.totalCartao)}</b>
-              </div>
+          <div className="sumcards">
+            <div className="sumcard sumcard--hero">
+              <div className="sumcard__lbl"><span className="sumcard__ic"><Icon name="wallet" size={16} /></span>Saldo do mês</div>
+              <div className="sumcard__val tnum">{formatBRL(data.saldo)}</div>
+              <div className="sumcard__sub">Receitas − gastos do mês</div>
+            </div>
+            <div className="sumcard">
+              <div className="sumcard__lbl"><span className="sumcard__ic" style={{ color: 'var(--pos)' }}><Icon name="arrow-down-left" size={16} /></span>Receitas</div>
+              <div className="sumcard__val tnum money-pos">{formatBRL(data.receitas)}</div>
+            </div>
+            <div className="sumcard">
+              <div className="sumcard__lbl"><span className="sumcard__ic" style={{ color: 'var(--neg)' }}><Icon name="arrow-up-right" size={16} /></span>Gastos</div>
+              <div className="sumcard__val tnum">{formatBRL(data.gastos)}</div>
+            </div>
+            <div className="sumcard">
+              <div className="sumcard__lbl"><span className="sumcard__ic" style={{ color: 'var(--c-purple)' }}><Icon name="card" size={16} /></span>Fatura cartão</div>
+              <div className="sumcard__val tnum">{formatBRL(data.totalCartao)}</div>
             </div>
           </div>
 
@@ -116,21 +127,27 @@ export function Dashboard() {
           ) : (
             <div className="dash-grid">
               <div className="dash-col">
-              {data.porCategoria.length > 0 && (
+              {donutData.length > 0 && (
                 <div className="section">
-                  <div className="section__title">
-                    Gastos por categoria
-                    <InfoHint text="Distribuição das suas saídas do mês por categoria. A rosca mostra o quanto cada categoria representa do total gasto — passe o mouse (ou toque) numa fatia para ver o valor exato." />
+                  <div className="section__head">
+                    <div className="section__title">
+                      Gastos por {grupo === 'categoria' ? 'categoria' : 'forma'}
+                      <InfoHint text="Distribuição das suas saídas do mês. Use o filtro para agrupar por categoria ou por forma de pagamento; passe o mouse (ou toque) numa fatia para ver o valor exato." />
+                    </div>
+                    <div className="seg-mini" role="group" aria-label="Agrupar por">
+                      <button className={grupo === 'categoria' ? 'is-active' : ''} onClick={() => setGrupo('categoria')}>Categoria</button>
+                      <button className={grupo === 'forma' ? 'is-active' : ''} onClick={() => setGrupo('forma')}>Forma</button>
+                    </div>
                   </div>
                   <div className="card card--pad">
-                    <DonutChart data={data.porCategoria} centerLabel="Total" centerValue={formatBRL(totalGastosCat)} />
+                    <DonutChart data={donutData} centerLabel="Total" centerValue={formatBRL(totalDonut)} />
                     <div className="legend">
-                      {data.porCategoria.map((c) => (
+                      {donutData.map((c) => (
                         <div className="legend__item" key={c.nome}>
                           <span className="dot" style={{ background: c.cor }} />
                           <span className="legend__name">{c.nome}</span>
                           <span className="legend__val tnum">{formatBRL(c.total)}</span>
-                          <span className="legend__pct tnum">{Math.round((c.total / totalGastosCat) * 100)}%</span>
+                          <span className="legend__pct tnum">{totalDonut > 0 ? Math.round((c.total / totalDonut) * 100) : 0}%</span>
                         </div>
                       ))}
                     </div>

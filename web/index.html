@@ -20,6 +20,9 @@
           var m = document.querySelector('meta[name="theme-color"]')
           if (m) m.setAttribute('content', '#0e1311')
         }
+        if (localStorage.getItem('koin-ocultar') === 'on') {
+          document.documentElement.setAttribute('data-ocultar', 'on')
+        }
       } catch (e) {}
     </script>
   </head>
