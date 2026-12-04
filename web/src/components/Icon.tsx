@@ -5,7 +5,7 @@ type IconName =
   | 'sparkles' | 'book' | 'target' | 'tag' | 'chart'
   | 'plus' | 'check' | 'chevron-left' | 'chevron-right' | 'chevron-down'
   | 'arrow-down-left' | 'arrow-up-right' | 'filter' | 'logout' | 'search'
-  | 'trash' | 'pencil' | 'x' | 'moon' | 'sun' | 'info'
+  | 'trash' | 'pencil' | 'x' | 'moon' | 'sun' | 'info' | 'eye' | 'eye-off'
 
 const paths: Record<IconName, string> = {
   home: 'M3 10.5 12 3l9 7.5M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5',
@@ -40,6 +40,8 @@ const paths: Record<IconName, string> = {
   moon: 'M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z',
   sun: 'M12 4V2M12 22v-2M6 6 4.5 4.5M19.5 19.5 18 18M4 12H2M22 12h-2M6 18l-1.5 1.5M19.5 4.5 18 6M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
   info: 'M12 12m-9 0a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 11v5M12 7.5h.01',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  'eye-off': 'M2 12s3.5-7 10-7c1.2 0 2.3.2 3.3.6M22 12s-3.5 7-10 7c-1.2 0-2.3-.2-3.3-.6M9.9 9.9a3 3 0 0 0 4.2 4.2M4 4l16 16',
 }
 
 export function Icon({

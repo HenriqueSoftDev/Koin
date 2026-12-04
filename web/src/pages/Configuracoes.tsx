@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon'
 import { apiFetch } from '../lib/api'
 import { supabase } from '../lib/supabase'
 import { getTheme, setTheme, type Theme } from '../lib/theme'
+import { getOcultar, setOcultar } from '../lib/privacidade'
 
 interface Me {
   userId?: string
@@ -16,11 +17,17 @@ export function Configuracoes() {
   const [me, setMe] = useState<Me | null>(null)
   const [status, setStatus] = useState<'carregando' | 'ok' | 'erro'>('carregando')
   const [tema, setTemaState] = useState<Theme>(getTheme)
+  const [ocultar, setOcultarState] = useState<boolean>(getOcultar)
 
   function alternarTema() {
     const proximo: Theme = tema === 'dark' ? 'light' : 'dark'
     setTheme(proximo)
     setTemaState(proximo)
+  }
+  function alternarOcultar() {
+    const proximo = !ocultar
+    setOcultar(proximo)
+    setOcultarState(proximo)
   }
 
   useEffect(() => {
@@ -93,6 +100,18 @@ export function Configuracoes() {
                 aria-label="Tema escuro"
                 aria-pressed={tema === 'dark'}
                 onClick={alternarTema}
+              />
+            </div>
+            <div className="toggle">
+              <div className="toggle__text">
+                <b>Ocultar valores</b>
+                <p>{ocultar ? 'Valores borrados' : 'Valores visíveis'}</p>
+              </div>
+              <button
+                className={`switch ${ocultar ? 'is-on' : ''}`}
+                aria-label="Ocultar valores"
+                aria-pressed={ocultar}
+                onClick={alternarOcultar}
               />
             </div>
           </div>

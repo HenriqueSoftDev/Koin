@@ -1,5 +1,8 @@
+import { useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Icon, type IconName } from './Icon'
+import { getTheme, setTheme, type Theme } from '../lib/theme'
+import { getOcultar, setOcultar } from '../lib/privacidade'
 
 // Barra inferior (mobile): 5 itens principais.
 const tabs: { to: string; label: string; icon: IconName; end?: boolean }[] = [
@@ -27,6 +30,20 @@ export function AppShell() {
   const { pathname } = useLocation()
   const showFab = pathname === '/' || pathname === '/lancamentos'
 
+  const [tema, setTemaState] = useState<Theme>(getTheme)
+  const [ocultar, setOcultarState] = useState<boolean>(getOcultar)
+
+  function alternarTema() {
+    const proximo: Theme = tema === 'dark' ? 'light' : 'dark'
+    setTheme(proximo)
+    setTemaState(proximo)
+  }
+  function alternarOcultar() {
+    const proximo = !ocultar
+    setOcultar(proximo)
+    setOcultarState(proximo)
+  }
+
   return (
     <div className="shell">
       {/* Barra superior — só no desktop */}
@@ -41,6 +58,22 @@ export function AppShell() {
           ))}
         </nav>
         <div className="topnav__actions">
+          <button
+            className="topnav__icon"
+            onClick={alternarOcultar}
+            aria-label={ocultar ? 'Mostrar valores' : 'Ocultar valores'}
+            title={ocultar ? 'Mostrar valores' : 'Ocultar valores'}
+          >
+            <Icon name={ocultar ? 'eye-off' : 'eye'} size={19} />
+          </button>
+          <button
+            className="topnav__icon"
+            onClick={alternarTema}
+            aria-label="Alternar tema claro/escuro"
+            title="Tema claro/escuro"
+          >
+            <Icon name={tema === 'dark' ? 'sun' : 'moon'} size={19} />
+          </button>
           <NavLink to="/config" className="topnav__icon" aria-label="Configurações">
             <Icon name="grid" size={19} />
           </NavLink>
