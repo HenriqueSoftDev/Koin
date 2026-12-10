@@ -30,6 +30,17 @@ public class AssinaturasController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Corrige descrição, cartão e categoria de toda a assinatura (ex.: cartão lançado errado).</summary>
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Editar(Guid id, EditarAssinaturaRequest request, CancellationToken ct)
+    {
+        await _service.EditarAsync(id, request, ct);
+        return NoContent();
+    }
+
     /// <summary>Renova por mais 12 meses após a última cobrança.</summary>
     [HttpPost("{id:guid}/renovar")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

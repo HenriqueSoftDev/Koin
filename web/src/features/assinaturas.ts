@@ -38,6 +38,17 @@ export function reajustarAssinatura(id: string, input: { valor: number; aPartirD
   }).then(ok)
 }
 
+export function editarAssinatura(
+  id: string,
+  input: { descricao: string; cartaoId: string; categoriaId: string | null },
+): Promise<void> {
+  return apiFetch(`/assinaturas/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  }).then(ok)
+}
+
 export function renovarAssinatura(id: string): Promise<void> {
   return apiFetch(`/assinaturas/${id}/renovar`, { method: 'POST' }).then(ok)
 }

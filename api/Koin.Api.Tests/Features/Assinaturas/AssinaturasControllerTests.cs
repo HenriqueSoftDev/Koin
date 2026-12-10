@@ -67,6 +67,22 @@ public class AssinaturasControllerTests
     }
 
     [Fact]
+    public async Task Editar_retorna_NoContent_e_aplica_a_toda_a_serie()
+    {
+        using var db = TestDb.Create();
+        var recId = SeedAssinatura(db, UserA);
+        var mercadoPago = new Cartao { UserId = UserA, Nome = "Mercado Pago", Cor = "#00b1ea", Limite = 2000, DiaFechamento = 10, DiaVencimento = 17 };
+        db.Cartoes.Add(mercadoPago);
+        db.SaveChanges();
+
+        var result = await ControllerFor(db, UserA)
+            .Editar(recId, new EditarAssinaturaRequest { Descricao = "Spotify", CartaoId = mercadoPago.Id }, CancellationToken.None);
+
+        Assert.IsType<NoContentResult>(result);
+        Assert.Equal(12, db.Lancamentos.Count(l => l.RecorrenciaId == recId && l.CartaoId == mercadoPago.Id && l.Descricao == "Spotify"));
+    }
+
+    [Fact]
     public async Task Renovar_retorna_NoContent_e_gera_mais_12()
     {
         using var db = TestDb.Create();
