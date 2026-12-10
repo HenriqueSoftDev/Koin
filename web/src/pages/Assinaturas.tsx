@@ -7,10 +7,13 @@ import { formatBRL } from '../lib/format'
 import {
   listAssinaturas,
   reajustarAssinatura,
+  editarAssinatura,
   renovarAssinatura,
   encerrarAssinatura,
   type Assinatura,
 } from '../features/assinaturas'
+import { listCartoes, type Cartao } from '../features/cartoes'
+import { listCategorias, type Categoria } from '../features/categorias'
 
 function mesAtualInput() {
   const d = new Date()
@@ -31,6 +34,12 @@ export function Assinaturas() {
   const [reajustando, setReajustando] = useState<string | null>(null)
   const [novoValor, setNovoValor] = useState('')
   const [reajusteMes, setReajusteMes] = useState(mesAtualInput())
+  const [cartoes, setCartoes] = useState<Cartao[]>([])
+  const [categorias, setCategorias] = useState<Categoria[]>([])
+  const [editando, setEditando] = useState<string | null>(null)
+  const [edDescricao, setEdDescricao] = useState('')
+  const [edCartao, setEdCartao] = useState('')
+  const [edCategoria, setEdCategoria] = useState('')
 
   const carregar = useCallback(() => {
     setStatus('carregando')
@@ -45,6 +54,11 @@ export function Assinaturas() {
   useEffect(() => {
     carregar()
   }, [carregar])
+
+  useEffect(() => {
+    listCartoes().then(setCartoes).catch(() => setCartoes([]))
+    listCategorias().then(setCategorias).catch(() => setCategorias([]))
+  }, [])
 
   const ativas = itens.filter((a) => !a.expirada)
   const totalMensal = ativas.reduce((s, a) => s + a.valorMensal, 0)
@@ -81,9 +95,37 @@ export function Assinaturas() {
   }
 
   function abrirReajuste(a: Assinatura) {
+    setEditando(null)
     setReajustando(a.recorrenciaId)
     setNovoValor(a.valorMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2 }))
     setReajusteMes(mesAtualInput())
+  }
+
+  function abrirEdicao(a: Assinatura) {
+    setReajustando(null)
+    setEditando(a.recorrenciaId)
+    setEdDescricao(a.descricao)
+    setEdCartao(a.cartaoId)
+    setEdCategoria(a.categoria?.id ?? '')
+  }
+
+  async function salvarEdicao(a: Assinatura) {
+    const descricao = edDescricao.trim()
+    if (!descricao || !edCartao) return
+    setProcessando(a.recorrenciaId)
+    try {
+      await editarAssinatura(a.recorrenciaId, {
+        descricao,
+        cartaoId: edCartao,
+        categoriaId: edCategoria || null,
+      })
+      setEditando(null)
+      carregar()
+    } catch {
+      /* mantém */
+    } finally {
+      setProcessando(null)
+    }
   }
 
   async function salvarReajuste(a: Assinatura) {
@@ -195,6 +237,41 @@ export function Assinaturas() {
                         </button>
                       </div>
                     </div>
+                  ) : editando === a.recorrenciaId ? (
+                    <div className="card card--pad" style={{ background: 'var(--surface-3)', marginTop: 12, display: 'grid', gap: 10 }}>
+                      <label className="field" style={{ margin: 0 }}>
+                        <span className="field__label">Descrição</span>
+                        <input className="input" value={edDescricao} maxLength={120} onChange={(e) => setEdDescricao(e.target.value)} />
+                      </label>
+                      <div className="field-row" style={{ margin: 0 }}>
+                        <label className="field" style={{ margin: 0 }}>
+                          <span className="field__label">Cartão</span>
+                          <select className="input" value={edCartao} onChange={(e) => setEdCartao(e.target.value)}>
+                            {cartoes.map((c) => (
+                              <option key={c.id} value={c.id}>{c.nome}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="field" style={{ margin: 0 }}>
+                          <span className="field__label">Categoria</span>
+                          <select className="input" value={edCategoria} onChange={(e) => setEdCategoria(e.target.value)}>
+                            <option value="">Sem categoria</option>
+                            {categorias.map((c) => (
+                              <option key={c.id} value={c.id}>{c.nome}</option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                      <p className="page__sub" style={{ margin: 0 }}>
+                        Corrige todos os meses desta assinatura. Para mudar o <b>valor</b>, use “Reajustar”.
+                      </p>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button className="btn btn--outline" onClick={() => setEditando(null)}>Cancelar</button>
+                        <button className="btn btn--primary" onClick={() => salvarEdicao(a)} disabled={processando === a.recorrenciaId || !edDescricao.trim() || !edCartao}>
+                          {processando === a.recorrenciaId ? 'Salvando…' : 'Salvar alterações'}
+                        </button>
+                      </div>
+                    </div>
                   ) : (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
                       <button
@@ -205,9 +282,12 @@ export function Assinaturas() {
                       >
                         {processando === a.recorrenciaId ? 'Processando…' : <><Icon name="repeat" size={15} stroke={2.2} /> Renovar +12</>}
                       </button>
+                      <button className="btn btn--outline" style={btnMini} onClick={() => abrirEdicao(a)} disabled={processando === a.recorrenciaId}>
+                        <Icon name="pencil" size={15} /> Editar
+                      </button>
                       {!a.expirada && (
                         <button className="btn btn--outline" style={btnMini} onClick={() => abrirReajuste(a)} disabled={processando === a.recorrenciaId}>
-                          <Icon name="pencil" size={15} /> Reajustar
+                          <Icon name="tag" size={15} /> Reajustar
                         </button>
                       )}
                       <button className="btn btn--outline" style={{ ...btnMini, color: 'var(--neg)' }} onClick={() => encerrar(a)} disabled={processando === a.recorrenciaId}>

@@ -33,3 +33,20 @@ public record ReajustarAssinaturaRequest
 
     public required DateOnly APartirDe { get; init; }
 }
+
+/// <summary>
+/// Correção dos dados cadastrais da assinatura (descrição, cartão e categoria).
+/// Aplica a TODA a série — passado e futuro — porque corrige um lançamento feito
+/// errado (ex.: cartão trocado), diferente do reajuste de <b>valor</b>, que é
+/// "a partir de" uma competência para preservar o histórico de preços.
+/// </summary>
+public record EditarAssinaturaRequest
+{
+    [Required(ErrorMessage = "A descrição é obrigatória.")]
+    [MaxLength(120)]
+    public required string Descricao { get; init; }
+
+    public required Guid CartaoId { get; init; }
+
+    public Guid? CategoriaId { get; init; }
+}

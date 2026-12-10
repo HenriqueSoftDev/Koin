@@ -78,6 +78,34 @@ public class AssinaturaService : IAssinaturaService
         await _db.SaveChangesAsync(ct);
     }
 
+    public async Task EditarAsync(Guid recorrenciaId, EditarAssinaturaRequest request, CancellationToken ct = default)
+    {
+        var serie = await SerieOwnedAsync(recorrenciaId, ct);
+
+        // Cartão destino precisa ser do usuário (anti-IDOR); idem categoria, se informada.
+        var cartaoDoUsuario = await _db.Cartoes.AsNoTracking()
+            .AnyAsync(c => c.Id == request.CartaoId && c.UserId == _currentUser.Id, ct);
+        if (!cartaoDoUsuario)
+            throw new NotFoundException("Cartão", request.CartaoId);
+
+        if (request.CategoriaId is Guid categoriaId)
+        {
+            var categoriaDoUsuario = await _db.Categorias.AsNoTracking()
+                .AnyAsync(c => c.Id == categoriaId && c.UserId == _currentUser.Id, ct);
+            if (!categoriaDoUsuario)
+                throw new NotFoundException("Categoria", categoriaId);
+        }
+
+        var descricao = request.Descricao.Trim();
+        foreach (var l in serie)
+        {
+            l.Descricao = descricao;
+            l.CartaoId = request.CartaoId;
+            l.CategoriaId = request.CategoriaId;
+        }
+        await _db.SaveChangesAsync(ct);
+    }
+
     public async Task RenovarAsync(Guid recorrenciaId, CancellationToken ct = default)
     {
         var serie = await SerieOwnedAsync(recorrenciaId, ct);

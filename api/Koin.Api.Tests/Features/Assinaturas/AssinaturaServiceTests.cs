@@ -96,6 +96,84 @@ public class AssinaturaServiceTests
     }
 
     [Fact]
+    public async Task EditarAsync_deve_trocar_cartao_descricao_e_categoria_em_toda_a_serie()
+    {
+        using var db = TestDb.Create();
+        var nubank = SeedCartao(db, UserA);
+        var mercadoPago = new Cartao { UserId = UserA, Nome = "Mercado Pago", Cor = "#00b1ea", Limite = 2000, DiaFechamento = 10, DiaVencimento = 17 };
+        var categoria = new Categoria { UserId = UserA, Nome = "Streaming", Cor = "#e11", Icon = "sparkles", Tipo = TipoCategoria.Despesa };
+        db.Cartoes.Add(mercadoPago);
+        db.Categorias.Add(categoria);
+        db.SaveChanges();
+        var recId = SeedAssinatura(db, UserA, nubank.Id, CompAtual.AddMonths(-2), meses: 12, descricao: "Netflx");
+
+        await ServiceFor(db, UserA).EditarAsync(recId, new EditarAssinaturaRequest
+        {
+            Descricao = "Netflix",
+            CartaoId = mercadoPago.Id,
+            CategoriaId = categoria.Id,
+        });
+
+        var serie = db.Lancamentos.Where(l => l.RecorrenciaId == recId).ToList();
+        Assert.Equal(12, serie.Count);
+        Assert.All(serie, l =>
+        {
+            Assert.Equal("Netflix", l.Descricao);
+            Assert.Equal(mercadoPago.Id, l.CartaoId);
+            Assert.Equal(categoria.Id, l.CategoriaId);
+        });
+    }
+
+    [Fact]
+    public async Task EditarAsync_com_cartao_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var cartaoA = SeedCartao(db, UserA);
+        var cartaoB = new Cartao { UserId = UserB, Nome = "Alheio", Cor = "#000", Limite = 100, DiaFechamento = 1, DiaVencimento = 8 };
+        db.Cartoes.Add(cartaoB);
+        db.SaveChanges();
+        var recId = SeedAssinatura(db, UserA, cartaoA.Id, CompAtual, meses: 12);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).EditarAsync(recId, new EditarAssinaturaRequest
+        {
+            Descricao = "Netflix",
+            CartaoId = cartaoB.Id,
+        }));
+    }
+
+    [Fact]
+    public async Task EditarAsync_com_categoria_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var cartaoA = SeedCartao(db, UserA);
+        var categoriaB = new Categoria { UserId = UserB, Nome = "Alheia", Cor = "#000", Icon = "tag", Tipo = TipoCategoria.Despesa };
+        db.Categorias.Add(categoriaB);
+        db.SaveChanges();
+        var recId = SeedAssinatura(db, UserA, cartaoA.Id, CompAtual, meses: 12);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).EditarAsync(recId, new EditarAssinaturaRequest
+        {
+            Descricao = "Netflix",
+            CartaoId = cartaoA.Id,
+            CategoriaId = categoriaB.Id,
+        }));
+    }
+
+    [Fact]
+    public async Task EditarAsync_de_assinatura_de_outro_usuario_deve_lancar_NotFound()
+    {
+        using var db = TestDb.Create();
+        var cartaoB = SeedCartao(db, UserB);
+        var recId = SeedAssinatura(db, UserB, cartaoB.Id, CompAtual, meses: 12);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => ServiceFor(db, UserA).EditarAsync(recId, new EditarAssinaturaRequest
+        {
+            Descricao = "Netflix",
+            CartaoId = cartaoB.Id,
+        }));
+    }
+
+    [Fact]
     public async Task RenovarAsync_deve_gerar_mais_12_apos_a_ultima_cobranca()
     {
         using var db = TestDb.Create();
